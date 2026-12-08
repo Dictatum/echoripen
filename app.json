@@ -5,6 +5,7 @@
     "version": "1.0.0",
     "scheme": "echoripen",
     "orientation": "portrait",
+    "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
     "ios": {
       "supportsTablet": true,
@@ -12,6 +13,10 @@
     },
     "android": {
       "package": "com.echoripen.app",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/icon.png",
+        "backgroundColor": "#090A09"
+      },
       "usesCleartextTraffic": true,
       "permissions": [
         "INTERNET",

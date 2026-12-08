@@ -81,7 +81,7 @@ export function DonutChart({ recs }: { recs: Assessment[] }) {
   let offset = 0;
   return (
     <View style={{ width: 104, height: 104, alignItems: 'center', justifyContent: 'center' }}>
-      <Svg width={104} height={104} viewBox="0 0 100 100">
+      <Svg width={104} height={104} viewBox="0 0 100 100" style={{ transform: [{ rotate: '-90deg' }] }}>
         {CLASSES.map((cls) => {
           const len = (recs.filter((x) => x.cls === cls).length / t) * 251.3;
           const el = (
@@ -89,7 +89,7 @@ export function DonutChart({ recs }: { recs: Assessment[] }) {
               key={cls} cx={50} cy={50} r={40} fill="none"
               stroke={classColor(cls, isDark).main} strokeWidth={13}
               strokeDasharray={`${len} ${251.3 - len}`}
-              strokeDashoffset={-offset} rotation={-90} origin="50, 50"
+              strokeDashoffset={-offset}
             />
           );
           offset += len;
