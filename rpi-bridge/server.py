@@ -6,10 +6,10 @@ Place next to Dictatum/pi-lcd deployment/ folder on the Raspberry Pi 4:
 """
 import json, time, threading
 from pathlib import Path
-from fastapi import FastAPI, HTTPException
-from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse
-import numpy as np
+from fastapi import FastAPI, HTTPException  # type: ignore[import-not-found]
+from fastapi.middleware.cors import CORSMiddleware  # type: ignore[import-not-found]
+from fastapi.responses import FileResponse  # type: ignore[import-not-found]
+import numpy as np  # type: ignore[import-not-found]
 
 try:
     import sounddevice as sd
