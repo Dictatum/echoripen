@@ -1,0 +1,84 @@
+import React, { useState } from 'react';
+import { View, Text, ScrollView, TextInput, Pressable, StyleSheet } from 'react-native';
+import { useRouter } from 'expo-router';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { ChevronRight } from 'lucide-react-native';
+import { COLORS, CLASSES } from '@/constants/theme';
+import { useEchoStore } from '@/stores/useEchoStore';
+import { Illustration } from '@/components/Illustration';
+import { Card, Badge, DonutChart } from '@/components/UI';
+
+export default function HistoryScreen() {
+  const router = useRouter();
+  const { recs, batches } = useEchoStore();
+  const [q, setQ] = useState('');
+  const [cls, setCls] = useState<string>('All');
+
+  const filtered = recs.filter((x) =>
+    (cls === 'All' || x.cls === cls) &&
+    `${x.id} ${batches.find((b) => b.id === x.b)?.name || ''}`.toLowerCase().includes(q.toLowerCase())
+  );
+
+  return (
+    <SafeAreaView style={{ flex: 1, backgroundColor: COLORS.bg }}>
+      <ScrollView contentContainerStyle={styles.body}>
+        <Text style={styles.h1}>History</Text>
+        {recs.length > 0 && (
+          <Card style={{ flexDirection: 'row', alignItems: 'center', gap: 16 }}>
+            <DonutChart recs={recs} />
+            <View style={{ flex: 1, gap: 8 }}>
+              {CLASSES.map((c) => {
+                const n = recs.filter((x) => x.cls === c).length;
+                return (
+                  <View key={c} style={styles.sp}>
+                    <Badge cls={c} />
+                    <Text style={styles.bold}>{n} · {Math.round((n / recs.length) * 100)}%</Text>
+                  </View>
+                );
+              })}
+            </View>
+          </Card>
+        )}
+
+        <TextInput value={q} onChangeText={setQ} placeholder="Search durian ID or batch" placeholderTextColor={COLORS.tx2} style={styles.input} />
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingVertical: 10 }}>
+          {['All', ...CLASSES].map((c) => (
+            <Pressable key={c} onPress={() => setCls(c)} style={[styles.chip, cls === c && styles.chipOn]}>
+              <Text style={[styles.chipTxt, cls === c && { color: '#fff' }]}>{c}</Text>
+            </Pressable>
+          ))}
+        </ScrollView>
+
+        <Text style={styles.mut}>{filtered.length} records</Text>
+        {filtered.map((x) => (
+          <Pressable key={`${x.id}-${x.ts}`} onPress={() => router.push(`/history/${x.id}?ts=${x.ts}`)} style={styles.rc}>
+            <View style={styles.thumb}><Illustration name={x.cls === 'Unripe' ? 'whole' : 'open'} size={30} /></View>
+            <View style={{ flex: 1 }}>
+              <Text style={styles.bold}>{x.id}</Text>
+              <Text style={styles.mut}>{batches.find((b) => b.id === x.b)?.name || 'Unassigned'}</Text>
+            </View>
+            <View style={{ alignItems: 'flex-end', gap: 3 }}>
+              <Badge cls={x.cls} />
+              <Text style={styles.mut}>{x.conf}%</Text>
+            </View>
+            <ChevronRight size={16} color={COLORS.tx2} />
+          </Pressable>
+        ))}
+      </ScrollView>
+    </SafeAreaView>
+  );
+}
+
+const styles = StyleSheet.create({
+  body: { padding: 20, paddingBottom: 120 },
+  h1: { fontSize: 24, fontWeight: '800', color: COLORS.tx },
+  sp: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  bold: { fontSize: 14, fontWeight: '700', color: COLORS.tx },
+  mut: { fontSize: 13, color: COLORS.tx2, fontWeight: '500' },
+  input: { height: 48, borderRadius: 14, borderWidth: 1, borderColor: COLORS.bd, backgroundColor: COLORS.sf, paddingHorizontal: 14, marginTop: 14, color: COLORS.tx },
+  chip: { height: 38, paddingHorizontal: 16, borderRadius: 99, borderWidth: 1, borderColor: COLORS.bd, backgroundColor: COLORS.sf, justifyContent: 'center' },
+  chipOn: { backgroundColor: COLORS.primary, borderColor: COLORS.primary },
+  chipTxt: { fontSize: 13, fontWeight: '700', color: COLORS.tx },
+  rc: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: COLORS.sf, borderWidth: 1, borderColor: COLORS.bd, borderRadius: 20, padding: 12, marginTop: 8 },
+  thumb: { width: 42, height: 42, borderRadius: 14, backgroundColor: COLORS.sf2, alignItems: 'center', justifyContent: 'center' },
+});
