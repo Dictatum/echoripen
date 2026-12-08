@@ -19,6 +19,9 @@
         "ACCESS_NETWORK_STATE"
       ]
     },
+    "web": {
+      "bundler": "metro"
+    },
     "plugins": [
       "expo-router",
       "expo-sqlite",

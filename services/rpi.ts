@@ -23,20 +23,38 @@ export async function pingRpi(host: string, timeoutMs = 900): Promise<boolean> {
   }
 }
 
-export async function requestRpiAssessment(host: string, durianId: string, demoMode: boolean): Promise<RpiResult> {
+export async function startRpiRecording(host: string, durianId: string): Promise<void> {
+  const res = await fetch(`http://${host}/record/start`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ durian_id: durianId }),
+  });
+  if (!res.ok) throw new Error('Failed to start RPi 4 chamber microphone');
+}
+
+export async function cancelRpiRecording(host: string): Promise<void> {
+  try {
+    await fetch(`http://${host}/record/cancel`, { method: 'POST' });
+  } catch {}
+}
+
+export async function stopAndAssessOnRpi(host: string, durianId: string, demoMode: boolean): Promise<RpiResult> {
   if (!demoMode) {
-    const res = await fetch(`http://${host}/assess`, {
+    const res = await fetch(`http://${host}/record/stop`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ durian_id: durianId }),
     });
-    if (!res.ok) throw new Error('RPi 4 inference failed');
+    if (!res.ok) {
+      const msg = await res.text().catch(() => 'RPi 4 inference failed');
+      throw new Error(msg || 'RPi 4 inference failed');
+    }
     const data = await res.json();
     const mapCls = (k: string): RipenessClass =>
       k.toLowerCase() === 'unripe' ? 'Unripe' : k.toLowerCase() === 'overripe' ? 'Overripe' : 'Ripe';
     return {
       cls: mapCls(data.classification),
-      conf: Math.round((data.confidence || 0.85) * 100),
+      conf: Math.round((data.confidence || 0) * 100),
       sc: {
         Unripe: Math.round((data.scores?.unripe || 0) * 100),
         Ripe: Math.round((data.scores?.ripe || 0) * 100),

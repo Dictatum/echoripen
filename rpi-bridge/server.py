@@ -1,44 +1,145 @@
 """
-ECHORIPEN Raspberry Pi 4 Local Wi-Fi Bridge
-Run on the RPi 4 alongside Dictatum/pi-lcd deployment/ files:
-  pip install fastapi uvicorn sounddevice librosa numpy tflite-runtime
+ECHORIPEN Raspberry Pi 4 Local Wi-Fi Bridge (Chamber Mic + On-Pi TFLite)
+Place next to Dictatum/pi-lcd deployment/ folder on the Raspberry Pi 4:
+  pip install fastapi uvicorn sounddevice librosa numpy scipy tflite-runtime
   uvicorn server:app --host 0.0.0.0 --port 8000
 """
-import json, time
+import json, time, threading
 from pathlib import Path
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse
 import numpy as np
+
+try:
+    import sounddevice as sd
+    import librosa
+    from scipy.io.wavfile import write as wav_write
+    import tflite_runtime.interpreter as tflite
+except ImportError:
+    sd = librosa = wav_write = tflite = None
 
 app = FastAPI(title="ECHORIPEN RPi 4 Bridge")
 app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
 
+SR = 22050
 DEPLOY_DIR = Path(__file__).parent / "deployment"
+AUDIO_DIR = Path(__file__).parent / "recordings"
+AUDIO_DIR.mkdir(exist_ok=True)
+
 LABELS = ["overripe", "ripe", "unripe"]
 if (DEPLOY_DIR / "labels.json").exists():
     LABELS = json.loads((DEPLOY_DIR / "labels.json").read_text())
+
+state = {"recording": False, "chunks": [], "stream": None, "t0": 0.0, "durian_id": ""}
+lock = threading.Lock()
+
+def run_tflite(audio: np.ndarray):
+    mfcc = librosa.feature.mfcc(y=audio, sr=SR, n_mfcc=40, n_fft=2048, hop_length=512)
+    if mfcc.shape[1] < 128:
+        mfcc = np.pad(mfcc, ((0, 0), (0, 128 - mfcc.shape[1])), mode="constant")
+    else:
+        mfcc = mfcc[:, :128]
+    norm_path = DEPLOY_DIR / "mfcc_normalization.npz"
+    if norm_path.exists():
+        npz = np.load(norm_path)
+        mean = npz["mean"] if "mean" in npz else npz[npz.files[0]]
+        std = npz["std"] if "std" in npz else npz[npz.files[1]]
+        mfcc = (mfcc - mean) / (std + 1e-8)
+    inp = mfcc.astype(np.float32)[np.newaxis, :, :, np.newaxis]
+    interp = tflite.Interpreter(model_path=str(DEPLOY_DIR / "echoripen_model.tflite"))
+    interp.allocate_tensors()
+    interp.set_tensor(interp.get_input_details()[0]["index"], inp)
+    interp.invoke()
+    out = interp.get_tensor(interp.get_output_details()[0]["index"])[0]
+    scores = {LABELS[i]: float(out[i]) for i in range(len(LABELS))}
+    best = max(scores, key=scores.get)
+    return best, scores[best], scores
 
 @app.get("/health")
 def health():
     return {
         "status": "ok",
         "device": "raspberry-pi-4",
+        "mic_source": "rpi-chamber-mic",
         "model_ready": (DEPLOY_DIR / "echoripen_model.tflite").exists(),
-        "sample_rate": 22050,
+        "sample_rate": SR,
     }
 
-@app.post("/assess")
-def assess(payload: dict):
-    """Capture chamber mic audio, extract 40 MFCCs (128 frames), and run TFLite inference."""
-    t0 = time.time()
-    # Wire your existing pi-lcd audio capture + MFCC + TFLite interpreter call here.
-    scores = {"overripe": 0.05, "ripe": 0.90, "unripe": 0.05}
-    best = max(scores, key=scores.get)
+@app.post("/record/start")
+def record_start(payload: dict):
+    if sd is None:
+        raise HTTPException(500, "sounddevice not installed on RPi 4")
+    with lock:
+        if state["stream"] is not None:
+            state["stream"].stop()
+            state["stream"].close()
+        state["chunks"] = []
+        state["durian_id"] = payload.get("durian_id", "DUR-0000")
+        state["t0"] = time.time()
+        state["recording"] = True
+
+        def cb(indata, frames, t, status):
+            if state["recording"]:
+                state["chunks"].append(indata.copy())
+
+        state["stream"] = sd.InputStream(samplerate=SR, channels=1, dtype="float32", callback=cb)
+        state["stream"].start()
+    return {"status": "recording", "durian_id": state["durian_id"]}
+
+@app.post("/record/cancel")
+def record_cancel():
+    with lock:
+        state["recording"] = False
+        if state["stream"] is not None:
+            state["stream"].stop()
+            state["stream"].close()
+            state["stream"] = None
+        state["chunks"] = []
+    return {"status": "cancelled"}
+
+@app.post("/record/stop")
+def record_stop(payload: dict):
+    t_proc = time.time()
+    with lock:
+        state["recording"] = False
+        if state["stream"] is not None:
+            state["stream"].stop()
+            state["stream"].close()
+            state["stream"] = None
+        dur_ms = int((time.time() - state["t0"]) * 1000)
+        chunks = state["chunks"]
+        durian_id = payload.get("durian_id") or state["durian_id"] or "DUR-0000"
+        state["chunks"] = []
+
+    if not chunks or dur_ms < 800:
+        raise HTTPException(400, "Recording is too short or no chamber audio captured")
+
+    audio = np.concatenate(chunks, axis=0).flatten()
+    if float(np.max(np.abs(audio))) < 0.01:
+        raise HTTPException(400, "Chamber microphone signal is too weak")
+
+    fname = f"{durian_id}-{int(time.time())}.wav"
+    if wav_write is not None:
+        wav_write(str(AUDIO_DIR / fname), SR, (audio * 32767).astype(np.int16))
+
+    if tflite is None or not (DEPLOY_DIR / "echoripen_model.tflite").exists():
+        raise HTTPException(500, "echoripen_model.tflite or tflite-runtime missing on RPi 4")
+
+    best, conf, scores = run_tflite(audio)
     return {
-        "durian_id": payload.get("durian_id", "DUR-0000"),
+        "durian_id": durian_id,
         "classification": best,
-        "confidence": scores[best],
+        "confidence": conf,
         "scores": scores,
-        "recording_duration_ms": 4800,
-        "processing_duration_ms": int((time.time() - t0) * 1000),
+        "recording_duration_ms": dur_ms,
+        "processing_duration_ms": int((time.time() - t_proc) * 1000),
+        "audio_url": f"/audio/{fname}",
     }
+
+@app.get("/audio/{filename}")
+def get_audio(filename: str):
+    path = AUDIO_DIR / filename
+    if not path.exists():
+        raise HTTPException(404, "Audio file not found")
+    return FileResponse(str(path), media_type="audio/wav")

@@ -4,28 +4,48 @@ import { useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { COLORS, useTheme } from '@/constants/theme';
 import { useEchoStore } from '@/stores/useEchoStore';
-import { requestRpiAssessment } from '@/services/rpi';
+import { stopAndAssessOnRpi } from '@/services/rpi';
 import { Illustration } from '@/components/Illustration';
+import { Btn } from '@/components/UI';
 
-const STAGES = ['Receiving chamber audio', 'Validating tap signal on RPi 4', 'Extracting MFCC features on RPi 4', 'Running TFLite model on RPi 4', 'Sending result to mobile app'];
+const STAGES = ['Stopping RPi 4 chamber mic', 'Validating tap signal on RPi 4', 'Extracting 40 MFCCs on RPi 4', 'Running TFLite model on RPi 4', 'Sending result to mobile app'];
 
 export default function ProcessingScreen() {
   const router = useRouter();
   const { draft, cfg, setDraft } = useEchoStore();
   const { C } = useTheme();
   const [stage, setStage] = useState(0);
+  const [err, setErr] = useState('');
 
   useEffect(() => {
     const iv = setInterval(() => setStage((s) => (s < 4 ? s + 1 : 4)), 420);
     const run = async () => {
-      await new Promise((r) => setTimeout(r, 1800));
-      const res = await requestRpiAssessment(cfg.rpiHost, draft?.id || 'DUR-0000', cfg.demoMode);
-      setDraft({ ...draft, ...res });
-      router.replace('/assessment/result');
+      try {
+        if (cfg.demoMode) await new Promise((r) => setTimeout(r, 1800));
+        const res = await stopAndAssessOnRpi(cfg.rpiHost, draft?.id || 'DUR-0000', cfg.demoMode);
+        setDraft({ ...draft, ...res });
+        router.replace('/assessment/result');
+      } catch (e: any) {
+        setErr(e?.message || 'Unable to analyze recording on RPi 4');
+      }
     };
     run();
     return () => clearInterval(iv);
   }, []);
+
+  if (err) {
+    return (
+      <SafeAreaView style={[styles.root, { backgroundColor: C.bg }]}>
+        <Illustration name="warn" size={140} />
+        <Text style={[styles.h2, { color: C.tx }]}>Unable to analyze recording</Text>
+        <Text style={[styles.mut, { color: C.tx2, textAlign: 'center', maxWidth: 280 }]}>{err}</Text>
+        <View style={{ width: '100%', gap: 10, marginTop: 18 }}>
+          <Btn label="Retry Recording" onPress={() => router.replace('/assessment/recording')} />
+          <Btn label="Return to Dashboard" variant="outline" onPress={() => router.replace('/(tabs)')} />
+        </View>
+      </SafeAreaView>
+    );
+  }
 
   return (
     <SafeAreaView style={[styles.root, { backgroundColor: C.bg }]}>
