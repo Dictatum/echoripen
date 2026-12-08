@@ -12,12 +12,19 @@ from fastapi.responses import FileResponse  # type: ignore[import-not-found]
 import numpy as np  # type: ignore[import-not-found]
 
 try:
-    import sounddevice as sd
-    import librosa
-    from scipy.io.wavfile import write as wav_write
-    import tflite_runtime.interpreter as tflite
+    import sounddevice as sd  # type: ignore[import-not-found]
+    import librosa  # type: ignore[import-not-found]
+    from scipy.io.wavfile import write as wav_write  # type: ignore[import-not-found]
 except ImportError:
-    sd = librosa = wav_write = tflite = None
+    sd = librosa = wav_write = None
+
+try:
+    import tflite_runtime.interpreter as tflite  # type: ignore[import-not-found]
+except ImportError:
+    try:
+        from ai_edge_litert import interpreter as tflite  # type: ignore[import-not-found]
+    except ImportError:
+        tflite = None
 
 app = FastAPI(title="ECHORIPEN RPi 4 Bridge")
 app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
@@ -43,13 +50,14 @@ def run_tflite(audio: np.ndarray):
     norm_path = DEPLOY_DIR / "mfcc_normalization.npz"
     if norm_path.exists():
         npz = np.load(norm_path)
-        mean = npz["mean"] if "mean" in npz else npz[npz.files[0]]
-        std = npz["std"] if "std" in npz else npz[npz.files[1]]
+        mean = np.squeeze(npz["mean"] if "mean" in npz else npz[npz.files[0]])
+        std = np.squeeze(npz["std"] if "std" in npz else npz[npz.files[1]])
         mfcc = (mfcc - mean) / (std + 1e-8)
-    inp = mfcc.astype(np.float32)[np.newaxis, :, :, np.newaxis]
     interp = tflite.Interpreter(model_path=str(DEPLOY_DIR / "echoripen_model.tflite"))
     interp.allocate_tensors()
-    interp.set_tensor(interp.get_input_details()[0]["index"], inp)
+    in_det = interp.get_input_details()[0]
+    inp = mfcc.astype(np.float32).reshape(tuple(in_det["shape"]))
+    interp.set_tensor(in_det["index"], inp)
     interp.invoke()
     out = interp.get_tensor(interp.get_output_details()[0]["index"])[0]
     scores = {LABELS[i]: float(out[i]) for i in range(len(LABELS))}
