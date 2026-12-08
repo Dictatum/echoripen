@@ -20,8 +20,8 @@ Offline-first mobile application prototype for acoustic durian ripeness classifi
 
 | Phase | Deliverable | Status |
 | :--- | :--- | :--- |
-| **Phase 1** | Complete self-contained HTML5 / CSS3 / Vanilla JS Prototype (`index (1).html`) | **Active — Ready for Review** |
-| **Phase 2** | Production Expo React Native + TypeScript + Native TFLite Application | Pending Phase 1 Approval |
+| **Phase 1** | Complete self-contained HTML5 / CSS3 / Vanilla JS Prototype (`prototype/index.html`) | **Complete** |
+| **Phase 2** | Production Expo SDK 58 React Native + TypeScript + RPi 4 Local Wi-Fi Bridge | **Complete** |
 
 ---
 
@@ -193,16 +193,26 @@ All 19 original flat geometric SVG assets are stored locally in `assets/` for 10
 
 ---
 
-## Running the Prototype Locally
+## Running Locally
 
-No build tools, package managers, or internet connection are required.
+### Phase 1 — HTML Prototype
+1. Keep `prototype/index.html` and the `assets/` folder in the repository.
+2. Open `prototype/index.html` directly in a modern browser, or run `npx serve .`.
 
-1. Keep `index (1).html` and the `assets/` folder in the same directory.
-2. Open `index (1).html` directly in a modern browser, or serve locally for full browser microphone permissions:
-   ```powershell
-   npx serve .
-   ```
-3. All records persist locally in `localStorage`, and captured audio recordings are stored in `IndexedDB`.
+### Phase 2 — Expo React Native App (SDK 58)
+```powershell
+npm install --legacy-peer-deps
+npx expo start -c
+```
+Scan the QR code with **Expo Go** on iOS or Android.
+
+### Raspberry Pi 4 Local Wi-Fi Bridge
+```bash
+cd rpi-bridge
+pip install fastapi uvicorn sounddevice librosa numpy tflite-runtime
+uvicorn server:app --host 0.0.0.0 --port 8000
+```
+Connect your phone to the RPi 4 Wi-Fi hotspot (`192.168.4.1:8000`). When the app detects `/health`, **Demo Mode automatically turns OFF**.
 
 ---
 
