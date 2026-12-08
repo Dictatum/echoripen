@@ -34,6 +34,11 @@ section,.sec{margin-top:24px}.mut{color:var(--tx2);font-size:13px;font-weight:50
 .note.off{color:#FCA5A5}.note.off:before{background:#EF4444}
 .spin{width:38px;height:38px;border:3.5px solid var(--sf2);border-top-color:var(--ad);border-radius:50%;animation:sp .75s linear infinite;margin:8px auto}
 @keyframes sp{to{transform:rotate(360deg)}}
+.ap{display:flex;align-items:center;gap:12px;margin-top:10px}.ap-btn{width:44px;height:44px;border-radius:50%;border:0;background:var(--g);color:var(--on);display:grid;place-items:center;cursor:pointer;flex:none}
+.ap-wv{flex:1;display:flex;align-items:center;gap:2.5px;height:38px;cursor:pointer}.ap-wv i{flex:1;background:var(--sf2);border-radius:99px;transition:background .15s}.ap-wv i.on{background:var(--ad)}
+.sw{position:relative;width:48px;height:28px;border-radius:99px;background:var(--sf2);border:1px solid var(--bd);cursor:pointer;transition:background .2s;flex:none}
+.sw:after{content:"";position:absolute;top:2px;left:2px;width:22px;height:22px;border-radius:50%;background:var(--sf);box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .2s}
+.sw[aria-checked=true]{background:var(--ad);border-color:var(--ad)}.sw[aria-checked=true]:after{transform:translateX(20px)}
 .tot{display:flex;justify-content:space-between;align-items:center}.big{font-size:34px;font-weight:800;display:block;line-height:1.05;letter-spacing:-.8px}
 .g3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}.st{background:var(--b,var(--sf));border:1px solid color-mix(in srgb,var(--m,var(--bd)) 28%,transparent);border-radius:18px;padding:12px;display:grid;gap:6px;color:var(--t,var(--tx))}.st b{font-size:24px;font-weight:800;letter-spacing:-.5px}.st .badge{background:rgba(255,255,255,.72)}[data-theme="dark"] .st .badge{background:rgba(0,0,0,.28)}
 .c-Unripe{--m:var(--c-un);--b:var(--c-unb);--t:var(--c-unt)}.c-Ripe{--m:var(--c-rp);--b:var(--c-rpb);--t:var(--c-rpt)}.c-Overripe{--m:var(--c-ov);--b:var(--c-ovb);--t:var(--c-ovt)}
@@ -141,9 +146,9 @@ const art={
 /* Data & Persistence */
 const scs=(c,k)=>{const o=CL.filter(x=>x!=c),a=Math.round((100-k)*.6);return{[c]:k,[o[0]]:a,[o[1]]:100-k-a}};
 const seed=()=>{const n=Date.now(),R=[['Ripe',92,0,'BATCH-001',4800,1900],['Unripe',85,0,'BATCH-001',5100,2100],['Ripe',88,1,'BATCH-001',4600,1800],['Overripe',81,2,'BATCH-001',5300,2200],['Ripe',94,3,'BATCH-002',4900,1950],['Unripe',74,4,'BATCH-002',5000,2050],['Ripe',86,5,'',4700,1850],['Overripe',90,6,'BATCH-002',5200,2100],['Unripe',82,9,'BATCH-003',4500,1900],['Ripe',79,12,'',4900,2000]];
- return{seq:1010,cfg:{theme:'light',lastBackup:null,rpiHost:'192.168.4.1:8000',rpiConnected:true},batches:[{id:'BATCH-001',name:'Tibungco Harvest A',st:'active',demo:1,q:50,src:'Tibungco Grower',notes:'Morning calibrated lot',created:n-3*864e5},{id:'BATCH-002',name:'Calinan Morning Lot',st:'completed',demo:1,q:20,src:'Calinan Farm',notes:'Completed QA run',created:n-7*864e5,completed:n-2*864e5},{id:'BATCH-003',name:'Toril Archive Lot',st:'archived',demo:1,q:15,src:'Toril Co-op',notes:'',created:n-14*864e5}],
+ return{seq:1010,cfg:{theme:'light',lastBackup:null,rpiHost:'192.168.4.1:8000',rpiConnected:true,demoMode:true},batches:[{id:'BATCH-001',name:'Tibungco Harvest A',st:'active',demo:1,q:50,src:'Tibungco Grower',notes:'Morning calibrated lot',created:n-3*864e5},{id:'BATCH-002',name:'Calinan Morning Lot',st:'completed',demo:1,q:20,src:'Calinan Farm',notes:'Completed QA run',created:n-7*864e5,completed:n-2*864e5},{id:'BATCH-003',name:'Toril Archive Lot',st:'archived',demo:1,q:15,src:'Toril Co-op',notes:'',created:n-14*864e5}],
  recs:R.map((r,i)=>({id:'DUR-'+(1001+i),ts:n-r[2]*864e5-i*36e5,cls:r[0],conf:r[1],sc:scs(r[0],r[1]),b:r[3],dur:r[4],proc:r[5],att:1,demo:1,sim:1}))}};
-let D;try{D=JSON.parse(localStorage.getItem(KEY))}catch(e){}if(!D||!D.recs)D=seed();if(!D.cfg)D.cfg={theme:'light',lastBackup:null,rpiHost:'192.168.4.1:8000',rpiConnected:true};if(!D.cfg.rpiHost)D.cfg.rpiHost='192.168.4.1:8000';if(D.cfg.rpiConnected==null)D.cfg.rpiConnected=true;
+let D;try{D=JSON.parse(localStorage.getItem(KEY))}catch(e){}if(!D||!D.recs)D=seed();if(!D.cfg)D.cfg={theme:'light',lastBackup:null,rpiHost:'192.168.4.1:8000',rpiConnected:true,demoMode:true};if(!D.cfg.rpiHost)D.cfg.rpiHost='192.168.4.1:8000';if(D.cfg.rpiConnected==null)D.cfg.rpiConnected=true;if(D.cfg.demoMode==null)D.cfg.demoMode=true;
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){toast('Storage is full or blocked')}};
 const applyTheme=()=>{const t=D.cfg.theme||'light',dk=t=='dark'||(t=='system'&&matchMedia('(prefers-color-scheme:dark)').matches);document.documentElement.dataset.theme=dk?'dark':'light'};
 applyTheme();
@@ -153,7 +158,9 @@ const idbPut=async(k,v)=>{try{(await db()).transaction('a','readwrite').objectSt
 const idbGet=async k=>{try{const d=await db();return await new Promise(r=>{const q=d.transaction('a').objectStore('a').get(k);q.onsuccess=()=>r(q.result);q.onerror=()=>r()})}catch(e){}};
 
 /* UI State & Helpers */
-let BF={q:'',f:'All'},V={v:'home'},ST=[],H={q:'',f:'All',s:'new'},M={},TR='week',RR='all';
+let BF={q:'',f:'All'},V={v:'home'},ST=[],H={q:'',f:'All',s:'new',b:'',d:'all'},M={},TR='week',RR='all',RC={from:'',to:''};
+const mkPlayer=(url,durMs=4800)=>{const id='ap'+Math.random().toString(36).slice(2,7),bars=[26,42,68,54,88,62,40,76,94,58,34,64,82,48,30,72,90,52,38,60,78,44,32,50];
+ return`<div class=ap data-ap="${id}" data-url="${url}"><button class=ap-btn data-a=play data-p="${id}" aria-label="Play audio">▶</button><div class=grow><div class=ap-wv data-a=seek data-p="${id}">${bars.map(h=>`<i style="height:${h}%"></i>`).join('')}</div><div class="row sp mut" style="font-size:11px;margin-top:4px"><span class=ap-cur>0:00</span><span class=ap-dur>${Math.floor(durMs/6e4)}:${String(Math.floor(durMs/1e3)%60).padStart(2,'0')}</span></div></div><audio id="${id}" src="${url}" preload=metadata></audio></div>`};
 const toast=m=>{const t=$('#toast');t.textContent=m;t.className='on';clearTimeout(toast.h);toast.h=setTimeout(()=>t.className='',2400)};
 const ask=(m,sub,lbl,fn,danger=1)=>{const d=$('#dlg');d.innerHTML=`<h3>${m}</h3>${sub?`<p class=mut style="margin-top:6px">${sub}</p>`:''}<div class=stack><button class="btn ${danger?'d':''} f" id=ok style="${danger?'background:rgba(220,38,38,.1)':''}">${lbl}</button><button class="btn s f" id=no>Cancel</button></div>`;d.showModal();$('#no').onclick=()=>d.close();$('#ok').onclick=()=>{d.close();fn()}};
 const go=(v,p={})=>{if(v=='add')return checkRpi(p);if(!['rec','proc','res','ok'].includes(V.v)&&V.v!==v)ST.push(V);V={v,...p};render();scrollTo(0,0)};
@@ -161,13 +168,14 @@ async function checkRpi(p={}){
  const d=$('#dlg');
  d.innerHTML=`<div class=center style="padding:12px 0"><div class=spin></div><h3>Checking RPi 4 Wi-Fi…</h3><p class=mut>Connecting to ${D.cfg.rpiHost}</p></div>`;
  d.showModal();
- let ok=false;
+ let ok=false,realRpi=false;
  try{
   const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),700);
   const res=await fetch('http://'+D.cfg.rpiHost+'/health',{signal:ac.signal}).catch(()=>null);
   clearTimeout(tm);
-  ok=Boolean(res&&res.ok)||Boolean(D.cfg.rpiConnected);
- }catch(e){ok=Boolean(D.cfg.rpiConnected)}
+  if(res&&res.ok){realRpi=true;ok=true;D.cfg.rpiConnected=true;if(D.cfg.demoMode){D.cfg.demoMode=false;save();toast('Real RPi 4 detected — Demo Mode OFF')}}
+  else{ok=Boolean(D.cfg.demoMode&&D.cfg.rpiConnected)}
+ }catch(e){ok=Boolean(D.cfg.demoMode&&D.cfg.rpiConnected)}
  await new Promise(r=>setTimeout(r,650));
  if(ok){d.close();if(!['rec','proc','res','ok'].includes(V.v)&&V.v!=='add')ST.push(V);V={v:'add',...p};render();scrollTo(0,0);return}
  d.innerHTML=`<div class=center style="padding:4px 0">${art.warn(104)}<h3>RPi 4 Not Connected</h3><p class=mut>Connect your device to the Raspberry Pi 4 local Wi-Fi (${D.cfg.rpiHost}) before adding a durian.</p></div><div class=stack><button class="btn f" id=rpigo>RPi 4 Wi-Fi Settings</button><div class=actions style="margin-top:0"><button class="btn red" id=rpino>Cancel</button><button class="btn s" id=rpire>Retry</button></div></div>`;
@@ -225,14 +233,14 @@ res(){const c=V.cur;return hd('Assessment Result',0,`<button class=ib data-a=dis
 <div class=card><div class="row sp"><span class=mut>Model confidence (Demo)</span><b style="font-size:20px">${c.conf}%</b></div><div class=pg style="margin-top:10px"><u style="width:${c.conf}%"></u></div><h3 style="margin-top:18px">Classification scores</h3>${CL.map(k=>`<div class="sc c-${k}"><span>${k}</span><div><u style="width:${c.sc[k]}%"></u></div><span style="text-align:right">${c.sc[k]}%</span></div>`).join('')}</div>
 <div class="card c-${c.cls}" style="background:var(--b);border-color:transparent;color:var(--t)"><h3>Recommendation</h3><p style="margin-top:4px;font-weight:500">${REC[c.cls]}</p></div>
 <div class=card><h3>Assessment information</h3>${[['Durian ID',c.id],['Batch',bn(c.b)],['Recording duration',((c.dur||4800)/1e3).toFixed(1)+' s'],['Processing duration',((c.proc||2100)/1e3).toFixed(1)+' s'],['Model version','prototype-demo']].map(r=>`<div class="row sp" style="margin-top:8px"><span class=mut>${r[0]}</span><b>${r[1]}</b></div>`).join('')}</div>
-<div class=card><h3>Recorded audio</h3>${c.url?`<audio controls src="${c.url}" style="width:100%;margin-top:10px"></audio>`:'<p class=mut style="margin-top:6px">Simulated demonstration session — no audio captured.</p>'}</div>
+<div class=card><h3>Recorded audio</h3>${c.url?mkPlayer(c.url,c.dur||4800):'<p class=mut style="margin-top:6px">Simulated demonstration session — no audio captured.</p>'}</div>
 <div class=stack><button class="btn f" data-a=keep>${ic('check',18)} Save Result</button><button class="btn s f" data-a=again>Reassess</button><button class="btn d f" data-a=discard>Discard Result</button></div>`},
 
 /* S06 Assessment Saved */
 ok(){const x=D.recs.find(r=>r.id==V.id&&r.ts==V.ts)||D.recs[D.recs.length-1];return`<div class=center style="padding-top:48px">${art.ok()}<h2>Assessment saved</h2><div class=row style="margin-top:4px"><b>${x.id}</b>${badge(x.cls)}</div><p class=mut>${bn(x.b)}</p></div><div class=stack style="margin-top:28px"><button class="btn f" data-a=go data-p=add>Add Another Durian</button><button class="btn s f" data-a=det data-p="${x.id}|${x.ts}">View Assessment</button><button class="btn d f" data-a=tab data-p=home style="color:var(--tx2)">Return to Dashboard</button></div>`},
 
 /* S07 Assessment History */
-hist(){return hd('History',0,`<button class=ib data-a=csv aria-label="Export CSV">${ic('dl',18)}</button>`)+`<div style="margin-top:14px"><input id=q type=search placeholder="Search durian ID or batch" aria-label="Search history" value="${H.q}"></div><div class=chips role=group aria-label="Filter">${['All',...CL].map(c=>`<button class=chip data-a=flt data-p=${c} aria-pressed=${H.f==c}>${c}</button>`).join('')}</div><div class="row sp" style="margin:8px 0"><span class=mut id=hcnt></span><select id=fs aria-label="Sort" style="width:auto;min-height:38px;border-radius:99px;padding:0 14px;font-size:12px"><option value=new ${H.s=='new'?'selected':''}>Newest first</option><option value=old ${H.s=='old'?'selected':''}>Oldest first</option><option value=conf ${H.s=='conf'?'selected':''}>Highest confidence</option></select></div><div id=hl></div>`},
+hist(){const af=(H.b?1:0)+(H.d!='all'?1:0);return hd('History',0,`<button class=ib data-a=csv aria-label="Export CSV">${ic('dl',18)}</button>`)+`<div style="margin-top:14px"><input id=q type=search placeholder="Search durian ID or batch" aria-label="Search history" value="${H.q}"></div><div class=chips role=group aria-label="Filter">${['All',...CL].map(c=>`<button class=chip data-a=flt data-p=${c} aria-pressed=${H.f==c}>${c}</button>`).join('')}</div><div class="row sp" style="margin:8px 0"><span class=mut id=hcnt></span><div class=row style="gap:8px"><button class="chip" style="min-height:36px;padding:0 12px;font-size:12px" data-a=hflt aria-pressed=${af>0}>Filters${af?' ('+af+')':''}</button><select id=fs aria-label="Sort" style="width:auto;min-height:36px;border-radius:99px;padding:0 12px;font-size:12px"><option value=new ${H.s=='new'?'selected':''}>Newest</option><option value=old ${H.s=='old'?'selected':''}>Oldest</option><option value=conf ${H.s=='conf'?'selected':''}>Confidence</option></select></div></div><div id=hl></div>`},
 
 /* S08 Assessment Details */
 det(){const x=D.recs.find(r=>r.id==V.id&&r.ts==V.ts);if(!x)return hd('Assessment Details')+`<div class=card>${empty('empty','Record not found','It may have been deleted.')}</div>`;
@@ -267,8 +275,10 @@ bdet(){const b=D.batches.find(x=>x.id==V.id);if(!b)return hd('Batch Details')+`<
 
 /* S13 Reports */
 rep(){const now=Date.now(),cut={today:864e5,week:7*864e5,month:30*864e5,all:1e15}[RR]||1e15;
- const r=D.recs.filter(x=>(!V.b||x.b==V.b)&&(now-x.ts<=cut)),t=r.length,n=c=>r.filter(x=>x.cls==c).length;
- return hd('Reports',1,`<button class=ib data-a=csv aria-label="Export CSV">${ic('dl',18)}</button>`)+`<div class=chips>${[['today','Today'],['week','Week'],['month','Month'],['all','All Time']].map(k=>`<button class=chip data-a=rr data-p=${k[0]} aria-pressed=${RR==k[0]}>${k[1]}</button>`).join('')}</div>
+ const fTs=RC.from?new Date(RC.from+'T00:00:00').getTime():0,tTs=RC.to?new Date(RC.to+'T23:59:59').getTime():1e15;
+ const r=D.recs.filter(x=>(!V.b||x.b==V.b)&&(RR=='custom'?(x.ts>=fTs&&x.ts<=tTs):(now-x.ts<=cut))),t=r.length,n=c=>r.filter(x=>x.cls==c).length;
+ return hd('Reports',1,`<button class=ib data-a=csv aria-label="Export CSV">${ic('dl',18)}</button>`)+`<div class=chips>${[['today','Today'],['week','Week'],['month','Month'],['all','All Time'],['custom','Custom']].map(k=>`<button class=chip data-a=rr data-p=${k[0]} aria-pressed=${RR==k[0]}>${k[1]}</button>`).join('')}</div>
+${RR=='custom'?`<div class="card row" style="gap:10px"><div class=grow><label for=rcf style="margin-top:0">From</label><input id=rcf type=date value="${RC.from}"></div><div class=grow><label for=rct style="margin-top:0">To</label><input id=rct type=date value="${RC.to}"></div></div>`:''}
 <label for=rb style="margin-top:8px">Batch filter</label><select id=rb><option value="">All batches</option>${D.batches.map(b=>`<option value=${b.id} ${V.b==b.id?'selected':''}>${b.name}</option>`).join('')}</select>
 <div class="card tot"><div><span class=big>${t}</span><span class=mut>Assessments in range</span></div>${t?`<span class="badge n">Avg conf ${Math.round(r.reduce((a,x)=>a+x.conf,0)/t)}%</span>`:''}</div>
 <div class=g3>${CL.map(c=>`<div class="st c-${c}"><b>${n(c)}</b>${badge(c)}</div>`).join('')}</div>
@@ -278,7 +288,7 @@ rep(){const now=Date.now(),cut={today:864e5,week:7*864e5,month:30*864e5,all:1e15
 
 /* S14 Settings */
 sett(){const row=(p,t,i,v)=>`<button class=rc data-a=go data-p=${p}><span style="color:var(--ad)">${ic(i)}</span><span class=grow><b>${t}</b></span>${v?`<span class=mut>${v}</span>`:''}${ic('chev',18)}</button>`;
- return hd('Settings')+`<section class=sec><div class=mut style="margin-bottom:4px">Connection &amp; Audio</div>${row('aud','RPi 4 Wi-Fi & Box Mic','mic',D.cfg.rpiConnected?'Connected':'Offline')}</section>
+ return hd('Settings')+`<section class=sec><div class=mut style="margin-bottom:4px">Connection &amp; Mode</div><div class="card row sp"><div class=grow><h3>Demo Mode</h3><div class=mut>Auto-disables when connected to real RPi 4</div></div><button class=sw role=switch aria-checked=${!!D.cfg.demoMode} data-a=demotog aria-label="Toggle Demo Mode"></button></div>${row('aud','RPi 4 Wi-Fi & Box Mic','mic',D.cfg.rpiConnected?'Connected':'Offline')}</section>
 <section class=sec><div class=mut style="margin-bottom:4px">Model</div>${row('mod','Model information','grid','RPi 4')}</section>
 <section class=sec><div class=mut style="margin-bottom:4px">Data</div>${row('data','Data management & backup','dl',D.recs.length+' recs')}${row('rep','Reports','layers')}</section>
 <section class=sec><div class=mut style="margin-bottom:4px">Information</div>${row('about','About ECHORIPEN','info','v1.0')}<button class=rc data-a=replay><span style="color:var(--ad)">${ic('clock')}</span><span class=grow><b>Replay onboarding intro</b></span>${ic('chev',18)}</button></section>
@@ -329,12 +339,13 @@ function render(){const t=TAB[V.v]||'more',n=(k,i,l)=>`<button class="${k=='add'
  $('#app').innerHTML=S[V.v]()+(FOC.includes(V.v)?'':`<nav aria-label="Main">${n('home','home','Home')}${n('hist','clock','History')}${n('add','plus','Add')}${n('bat','layers','Batches')}${n('more','grid','More')}</nav>`);
  if(V.v=='hist')lst();if(V.v=='det')loadAud()}
 
-function lst(){let r=D.recs.filter(x=>(H.f=='All'||x.cls==H.f)&&(x.id+' '+bn(x.b)).toLowerCase().includes(H.q.toLowerCase()));
+function lst(){const now=Date.now(),cut={today:864e5,week:7*864e5,month:30*864e5,all:1e15}[H.d]||1e15;
+ let r=D.recs.filter(x=>(H.f=='All'||x.cls==H.f)&&(!H.b||(H.b=='__none'?!x.b:x.b==H.b))&&(now-x.ts<=cut)&&(x.id+' '+bn(x.b)).toLowerCase().includes(H.q.toLowerCase()));
  r.sort((a,b)=>H.s=='conf'?b.conf-a.conf:H.s=='old'?a.ts-b.ts:b.ts-a.ts);
  if($('#hcnt'))$('#hcnt').textContent=r.length+' record'+(r.length==1?'':'s');
  $('#hl').innerHTML=r.length?r.map(rc).join(''):`<div class=card>${D.recs.length?empty('nores','No matching assessments','Try a different search or filter.',`<button class="btn s" data-a=hclr>Clear Filters</button>`):empty('empty','No assessments yet','Saved assessments appear here.',`<button class=btn data-a=go data-p=add>Add Durian</button>`)}</div>`}
 
-async function loadAud(){const x=D.recs.find(r=>r.id==V.id&&r.ts==V.ts);if(!x||!x.aud)return;const b=await idbGet(x.aud);if($('#au'))$('#au').innerHTML=b?`<audio controls src="${URL.createObjectURL(b)}" style="width:100%"></audio>`:'<p class=mut>Recording unavailable on this device.</p>'}
+async function loadAud(){const x=D.recs.find(r=>r.id==V.id&&r.ts==V.ts);if(!x||!x.aud)return;const b=await idbGet(x.aud);if($('#au'))$('#au').innerHTML=b?mkPlayer(URL.createObjectURL(b),x.dur||4800):'<p class=mut>Recording unavailable on this device.</p>'}
 
 /* Audio Recording & Processing */
 function stopMic(){try{M.s&&M.s.getTracks().forEach(t=>t.stop());M.ac&&M.ac.close()}catch(e){}M.s=M.ac=null}
@@ -354,9 +365,16 @@ function analyze(blob,dur=4800){V.cur.blob=blob;V.cur.url=blob?URL.createObjectU
 /* Actions */
 const A={
  tr:p=>{TR=p;render()},rr:p=>{RR=p;render()},thm:p=>{D.cfg.theme=p;save();applyTheme();render();toast('Theme: '+p)},
+ demotog:()=>{D.cfg.demoMode=!D.cfg.demoMode;save();render();toast('Demo Mode '+(D.cfg.demoMode?'ON':'OFF'))},
+ hflt(){const d=$('#dlg');d.innerHTML=`<h3>Filter History</h3><label for=hfb>Batch</label><select id=hfb><option value="">All batches</option><option value="__none" ${H.b=='__none'?'selected':''}>Unassigned</option>${D.batches.map(b=>`<option value="${b.id}" ${H.b==b.id?'selected':''}>${b.name}</option>`).join('')}</select><label for=hfd>Date range</label><select id=hfd><option value=all ${H.d=='all'?'selected':''}>All dates</option><option value=today ${H.d=='today'?'selected':''}>Today</option><option value=week ${H.d=='week'?'selected':''}>Last 7 days</option><option value=month ${H.d=='month'?'selected':''}>Last 30 days</option></select><div class=actions><button class="btn s" id=hfclr>Reset</button><button class="btn" id=hfok>Apply</button></div>`;d.showModal();$('#hfclr').onclick=()=>{H.b='';H.d='all';d.close();render()};$('#hfok').onclick=()=>{H.b=$('#hfb').value;H.d=$('#hfd').value;d.close();render()}},
+ play(id){const a=$('#'+id),w=document.querySelector(`[data-ap="${id}"]`);if(!a||!w)return;const b=w.querySelector('.ap-btn'),bars=w.querySelectorAll('.ap-wv i'),cur=w.querySelector('.ap-cur');
+  if(!a.paused){a.pause();b.textContent='▶';return}a.play();b.textContent='⏸';
+  a.ontimeupdate=()=>{const pct=a.duration?(a.currentTime/a.duration):0;bars.forEach((el,i)=>el.classList.toggle('on',i/bars.length<=pct));cur.textContent=Math.floor(a.currentTime/60)+':'+String(Math.floor(a.currentTime%60)).padStart(2,'0')};
+  a.onended=()=>{b.textContent='▶';bars.forEach(el=>el.classList.remove('on'));cur.textContent='0:00'}},
+ seek(id){const a=$('#'+id),w=document.querySelector(`[data-ap="${id}"] .ap-wv`);if(!a||!w||!a.duration)return;const r=w.getBoundingClientRect(),x=Math.max(0,Math.min(1,(event.clientX-r.left)/r.width));a.currentTime=x*a.duration},
  rpitog:()=>{D.cfg.rpiConnected=!D.cfg.rpiConnected;save();render();toast(D.cfg.rpiConnected?'Connected to RPi 4':'Disconnected from RPi 4')},
  rpisv:()=>{const h=($('#rpih')||{}).value?.trim();if(!h)return toast('Enter a valid IP/host');D.cfg.rpiHost=h;save();render();toast('Saved RPi 4 host: '+h)},
- bd:p=>go('bdet',{id:p}),addb:p=>go('add',{b:p}),eb:p=>go('bf',{id:p}),bfl:p=>{BF.f=p;render()},bclr:()=>{BF={q:'',f:'All'};render()},hclr:()=>{H={q:'',f:'All',s:'new'};render()},replay:()=>intro(1),bcsv:p=>{V.b=p;A.csv()},
+ bd:p=>go('bdet',{id:p}),addb:p=>go('add',{b:p}),eb:p=>go('bf',{id:p}),bfl:p=>{BF.f=p;render()},bclr:()=>{BF={q:'',f:'All'};render()},hclr:()=>{H={q:'',f:'All',s:'new',b:'',d:'all'};render()},replay:()=>intro(1),bcsv:p=>{V.b=p;A.csv()},
  bst2(p){const[i,t]=p.split('|'),f=()=>{const b=D.batches.find(x=>x.id==i);b.st=t;if(t=='completed')b.completed=Date.now();save();render();toast('Batch '+t)};t=='active'?f():ask(t=='completed'?'Complete this batch?':'Archive this batch?','Existing assessment records remain available.',t=='completed'?'Complete Batch':'Archive Batch',f,t=='archived')},
  sb(p){const n=$('#fn').value.trim(),q=$('#fq').value,e=$('#fe');if(!n){e.textContent='Batch name is required';return}if(q&&(!/^\d+$/.test(q)||+q<1)){e.textContent='Expected quantity must be a positive whole number';return}
   let b=p&&D.batches.find(x=>x.id==p);if(!b){b={id:'BATCH-'+String(D.batches.length+1).padStart(3,'0'),st:'active',created:Date.now()};D.batches.push(b)}Object.assign(b,{name:n,q:q?+q:0,src:$('#fs2').value.trim(),notes:$('#fo').value.trim()});save();V={v:'bdet',id:b.id};render();toast('Batch saved')},
@@ -382,7 +400,7 @@ const A={
 function dl(n,t,s){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([s],{type:t}));a.download=n;a.click();toast('Exported '+n)}
 document.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(t&&A[t.dataset.a])A[t.dataset.a](t.dataset.p)});
 document.addEventListener('input',e=>{if(e.target.id=='bq'){BF.q=e.target.value;render();const q=$('#bq');q.focus();q.setSelectionRange(99,99)}if(e.target.id=='q'){H.q=e.target.value;lst()}});
-document.addEventListener('change',e=>{const t=e.target;if(t.id=='fs'){H.s=t.value;lst()}if(t.id=='rb'){V.b=t.value;render()}
+document.addEventListener('change',e=>{const t=e.target;if(t.id=='fs'){H.s=t.value;lst()}if(t.id=='rb'){V.b=t.value;render()}if(t.id=='rcf'){RC.from=t.value;render()}if(t.id=='rct'){RC.to=t.value;render()}
  if(t.id=='rf'&&t.files[0])t.files[0].text().then(s=>{try{const j=JSON.parse(s);if(!Array.isArray(j.recs)||!Array.isArray(j.batches)||j.recs.some(r=>!CL.includes(r.cls)||isNaN(r.ts)))throw 0;ask('Restore backup?','This will replace '+D.recs.length+' current assessments with '+j.recs.length+' records from the backup.','Restore Data',()=>{D=j;if(!D.cfg)D.cfg={theme:'light',lastBackup:null};save();applyTheme();render();toast('Backup restored')})}catch(x){toast('Not a valid ECHORIPEN backup')}})});
 
 /* Onboarding with Premium SVGs */
