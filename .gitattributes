@@ -1,6 +1,6 @@
-*.html linguist-generated=true linguist-vendored=true
-prototype/** linguist-generated=true linguist-vendored=true
-assets/** linguist-vendored=true
+*.html linguist-documentation linguist-vendored linguist-generated
+prototype/** linguist-documentation linguist-vendored linguist-generated
+assets/** linguist-vendored
 *.ts linguist-detectable=true
 *.tsx linguist-detectable=true
 *.py linguist-detectable=true
