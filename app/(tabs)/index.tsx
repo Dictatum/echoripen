@@ -61,8 +61,8 @@ export default function DashboardScreen() {
         <Card>
           <View style={styles.top}>
             <View>
-              <Text style={styles.big}>{recs.length}</Text>
-              <Text style={styles.mut}>Total saved assessments</Text>
+              <Text style={[styles.big, { color: C.tx }]}>{recs.length}</Text>
+              <Text style={[styles.mut, { color: C.tx2 }]}>Total saved assessments</Text>
             </View>
             <View style={[styles.wifiPill, { backgroundColor: COLORS.accent, borderWidth: 0 }]}>
               <Text style={[styles.wifiTxt, { color: '#0A0A0A' }]}>{todayCount} today</Text>
@@ -71,14 +71,14 @@ export default function DashboardScreen() {
           <StatPills recs={recs} />
         </Card>
 
-        <Text style={styles.sec}>Active batch</Text>
+        <Text style={[styles.sec, { color: C.tx }]}>Active batch</Text>
         {activeBatch ? (
           <Card>
             <View style={styles.row}>
               <Illustration name="crate" size={54} />
               <View style={{ flex: 1 }}>
-                <Text style={styles.h3}>{activeBatch.name}</Text>
-                <Text style={styles.mut}>{abRecs.length}{activeBatch.q ? ` of ${activeBatch.q}` : ''} assessed</Text>
+                <Text style={[styles.h3, { color: C.tx }]}>{activeBatch.name}</Text>
+                <Text style={[styles.mut, { color: C.tx2 }]}>{abRecs.length}{activeBatch.q ? ` of ${activeBatch.q}` : ''} assessed</Text>
               </View>
               <Btn label="View" variant="secondary" onPress={() => router.push(`/batches/${activeBatch.id}`)} style={{ minHeight: 40 }} />
             </View>
@@ -86,27 +86,27 @@ export default function DashboardScreen() {
         ) : (
           <Card style={{ alignItems: 'center', gap: 8 }}>
             <Illustration name="emptyBat" size={110} />
-            <Text style={styles.h3}>No active batch</Text>
+            <Text style={[styles.h3, { color: C.tx }]}>No active batch</Text>
             <Btn label="Go to Batches" variant="secondary" onPress={() => router.push('/(tabs)/batches')} />
           </Card>
         )}
 
         <View style={[styles.top, { marginTop: 22 }]}>
-          <Text style={[styles.sec, { marginTop: 0 }]}>Recent assessments</Text>
-          <Pressable onPress={() => router.push('/(tabs)/history')}><Text style={{ color: COLORS.signal, fontWeight: '700' }}>View all</Text></Pressable>
+          <Text style={[styles.sec, { marginTop: 0, color: C.tx }]}>Recent assessments</Text>
+          <Pressable onPress={() => router.push('/(tabs)/history')}><Text style={{ color: C.signal, fontWeight: '700' }}>View all</Text></Pressable>
         </View>
         {recs.slice(0, 4).map((x) => (
-          <Pressable key={`${x.id}-${x.ts}`} onPress={() => router.push(`/history/${x.id}?ts=${x.ts}`)} style={styles.rc}>
-            <View style={styles.thumb}><Illustration name={x.cls === 'Unripe' ? 'whole' : 'open'} size={30} /></View>
+          <Pressable key={`${x.id}-${x.ts}`} onPress={() => router.push(`/history/${x.id}?ts=${x.ts}`)} style={[styles.rc, { backgroundColor: C.sf, borderColor: C.bd }]}>
+            <View style={[styles.thumb, { backgroundColor: C.sf2 }]}><Illustration name={x.cls === 'Unripe' ? 'whole' : 'open'} size={30} /></View>
             <View style={{ flex: 1 }}>
-              <Text style={styles.h3}>{x.id}</Text>
-              <Text style={styles.mut}>{batches.find((b) => b.id === x.b)?.name || 'Unassigned'}</Text>
+              <Text style={[styles.h3, { color: C.tx }]}>{x.id}</Text>
+              <Text style={[styles.mut, { color: C.tx2 }]}>{batches.find((b) => b.id === x.b)?.name || 'Unassigned'}</Text>
             </View>
             <View style={{ alignItems: 'flex-end', gap: 3 }}>
               <Badge cls={x.cls} />
-              <Text style={styles.mut}>{x.conf}%</Text>
+              <Text style={[styles.mut, { color: C.tx2 }]}>{x.conf}%</Text>
             </View>
-            <ChevronRight size={16} color={COLORS.tx2} />
+            <ChevronRight size={16} color={C.tx2} />
           </Pressable>
         ))}
       </ScrollView>

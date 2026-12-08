@@ -42,8 +42,9 @@ export function Btn({
 }
 
 export function Badge({ cls, label }: { cls?: RipenessClass; label?: string }) {
-  if (!cls) return <View style={[styles.badge, { backgroundColor: COLORS.sf2 }]}><Text style={[styles.badgeTxt, { color: COLORS.tx2 }]}>{label}</Text></View>;
-  const c = classColor(cls);
+  const { C, isDark } = useTheme();
+  if (!cls) return <View style={[styles.badge, { backgroundColor: C.sf2 }]}><Text style={[styles.badgeTxt, { color: C.tx2 }]}>{label}</Text></View>;
+  const c = classColor(cls, isDark);
   return (
     <View style={[styles.badge, { backgroundColor: c.bg }]}>
       <View style={[styles.dot, { backgroundColor: c.main }]} />
@@ -53,10 +54,11 @@ export function Badge({ cls, label }: { cls?: RipenessClass; label?: string }) {
 }
 
 export function StatPills({ recs }: { recs: Assessment[] }) {
+  const { isDark } = useTheme();
   return (
     <View style={styles.g3}>
       {CLASSES.map((cls) => {
-        const c = classColor(cls);
+        const c = classColor(cls, isDark);
         const count = recs.filter((x) => x.cls === cls).length;
         return (
           <View key={cls} style={[styles.pill, { backgroundColor: c.bg, borderColor: c.main + '40' }]}>
@@ -73,6 +75,7 @@ export function StatPills({ recs }: { recs: Assessment[] }) {
 }
 
 export function DonutChart({ recs }: { recs: Assessment[] }) {
+  const { C, isDark } = useTheme();
   const t = recs.length;
   if (!t) return null;
   let offset = 0;
@@ -84,7 +87,7 @@ export function DonutChart({ recs }: { recs: Assessment[] }) {
           const el = (
             <Circle
               key={cls} cx={50} cy={50} r={40} fill="none"
-              stroke={classColor(cls).main} strokeWidth={13}
+              stroke={classColor(cls, isDark).main} strokeWidth={13}
               strokeDasharray={`${len} ${251.3 - len}`}
               strokeDashoffset={-offset} rotation={-90} origin="50, 50"
             />
@@ -93,7 +96,7 @@ export function DonutChart({ recs }: { recs: Assessment[] }) {
           return el;
         })}
       </Svg>
-      <Text style={{ position: 'absolute', fontSize: 20, fontWeight: '800', color: COLORS.tx }}>{t}</Text>
+      <Text style={{ position: 'absolute', fontSize: 20, fontWeight: '800', color: C.tx }}>{t}</Text>
     </View>
   );
 }
@@ -104,21 +107,22 @@ export function RpiCheckModal({
   visible: boolean; checking: boolean; host: string;
   onCancel: () => void; onRetry: () => void; onSettings: () => void;
 }) {
+  const { C } = useTheme();
   return (
     <Modal visible={visible} transparent animationType="fade">
       <View style={styles.modalBg}>
-        <View style={styles.modalCard}>
+        <View style={[styles.modalCard, { backgroundColor: C.sf, borderWidth: 1, borderColor: C.bd }]}>
           {checking ? (
             <View style={{ alignItems: 'center', paddingVertical: 14, gap: 10 }}>
-              <ActivityIndicator size="large" color={COLORS.signal} />
-              <Text style={styles.h3}>Checking RPi 4 Wi-Fi…</Text>
-              <Text style={styles.mut}>Connecting to {host}</Text>
+              <ActivityIndicator size="large" color={C.signal} />
+              <Text style={[styles.h3, { color: C.tx }]}>Checking RPi 4 Wi-Fi…</Text>
+              <Text style={[styles.mut, { color: C.tx2 }]}>Connecting to {host}</Text>
             </View>
           ) : (
             <View style={{ alignItems: 'center', gap: 10 }}>
               <Illustration name="warn" size={96} />
-              <Text style={styles.h3}>RPi 4 Not Connected</Text>
-              <Text style={[styles.mut, { textAlign: 'center' }]}>
+              <Text style={[styles.h3, { color: C.tx }]}>RPi 4 Not Connected</Text>
+              <Text style={[styles.mut, { color: C.tx2, textAlign: 'center' }]}>
                 Connect to the Raspberry Pi 4 local Wi-Fi ({host}) before adding a durian.
               </Text>
               <Btn label="RPi 4 Wi-Fi Settings" onPress={onSettings} style={{ width: '100%', marginTop: 8 }} />

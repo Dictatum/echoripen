@@ -41,28 +41,28 @@ export default function HistoryScreen() {
           </Card>
         )}
 
-        <TextInput value={q} onChangeText={setQ} placeholder="Search durian ID or batch" placeholderTextColor={COLORS.tx2} style={styles.input} />
+        <TextInput value={q} onChangeText={setQ} placeholder="Search durian ID or batch" placeholderTextColor={C.tx2} style={[styles.input, { backgroundColor: C.sf, borderColor: C.bd, color: C.tx }]} />
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingVertical: 10 }}>
           {['All', ...CLASSES].map((c) => (
-            <Pressable key={c} onPress={() => setCls(c)} style={[styles.chip, cls === c && styles.chipOn]}>
-              <Text style={[styles.chipTxt, cls === c && { color: '#fff' }]}>{c}</Text>
+            <Pressable key={c} onPress={() => setCls(c)} style={[styles.chip, { backgroundColor: cls === c ? C.primary : C.sf, borderColor: cls === c ? C.primary : C.bd }]}>
+              <Text style={[styles.chipTxt, { color: cls === c ? C.onPrimary : C.tx }]}>{c}</Text>
             </Pressable>
           ))}
         </ScrollView>
 
-        <Text style={styles.mut}>{filtered.length} records</Text>
+        <Text style={[styles.mut, { color: C.tx2 }]}>{filtered.length} records</Text>
         {filtered.map((x) => (
-          <Pressable key={`${x.id}-${x.ts}`} onPress={() => router.push(`/history/${x.id}?ts=${x.ts}`)} style={styles.rc}>
-            <View style={styles.thumb}><Illustration name={x.cls === 'Unripe' ? 'whole' : 'open'} size={30} /></View>
+          <Pressable key={`${x.id}-${x.ts}`} onPress={() => router.push(`/history/${x.id}?ts=${x.ts}`)} style={[styles.rc, { backgroundColor: C.sf, borderColor: C.bd }]}>
+            <View style={[styles.thumb, { backgroundColor: C.sf2 }]}><Illustration name={x.cls === 'Unripe' ? 'whole' : 'open'} size={30} /></View>
             <View style={{ flex: 1 }}>
-              <Text style={styles.bold}>{x.id}</Text>
-              <Text style={styles.mut}>{batches.find((b) => b.id === x.b)?.name || 'Unassigned'}</Text>
+              <Text style={[styles.bold, { color: C.tx }]}>{x.id}</Text>
+              <Text style={[styles.mut, { color: C.tx2 }]}>{batches.find((b) => b.id === x.b)?.name || 'Unassigned'}</Text>
             </View>
             <View style={{ alignItems: 'flex-end', gap: 3 }}>
               <Badge cls={x.cls} />
-              <Text style={styles.mut}>{x.conf}%</Text>
+              <Text style={[styles.mut, { color: C.tx2 }]}>{x.conf}%</Text>
             </View>
-            <ChevronRight size={16} color={COLORS.tx2} />
+            <ChevronRight size={16} color={C.tx2} />
           </Pressable>
         ))}
       </ScrollView>

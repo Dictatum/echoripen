@@ -63,5 +63,7 @@ export const RECOMMENDATION: Record<RipenessClass, string> = {
   Overripe: 'Inspect further and prioritize immediate handling.',
 };
 
-export const classColor = (c: RipenessClass) =>
-  c === 'Unripe' ? COLORS.unripe : c === 'Ripe' ? COLORS.ripe : COLORS.overripe;
+export const classColor = (c: RipenessClass, isDark = false) => {
+  const pal = isDark ? DARK_COLORS : LIGHT_COLORS;
+  return c === 'Unripe' ? pal.unripe : c === 'Ripe' ? pal.ripe : pal.overripe;
+};

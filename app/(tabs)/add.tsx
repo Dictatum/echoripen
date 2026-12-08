@@ -25,24 +25,24 @@ export default function AddDurianScreen() {
     <SafeAreaView style={{ flex: 1, backgroundColor: C.bg }}>
       <ScrollView contentContainerStyle={styles.body}>
         <Text style={[styles.h1, { color: C.tx }]}>Add Durian</Text>
-        <View style={styles.illBg}><Illustration name="aco" size={140} /></View>
+        <View style={[styles.illBg, { backgroundColor: C.sf2, borderColor: C.bd }]}><Illustration name="aco" size={140} /></View>
 
         <Card>
           <View style={styles.sp}>
             <View>
-              <Text style={styles.mut}>Durian ID (Auto-generated)</Text>
-              <Text style={styles.h2}>DUR-{seq + 1}</Text>
+              <Text style={[styles.mut, { color: C.tx2 }]}>Durian ID (Auto-generated)</Text>
+              <Text style={[styles.h2, { color: C.tx }]}>DUR-{seq + 1}</Text>
             </View>
             <Badge label="Ready" />
           </View>
-          <Text style={styles.lbl}>Batch (optional)</Text>
+          <Text style={[styles.lbl, { color: C.tx }]}>Batch (optional)</Text>
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
-            <Pressable onPress={() => setBatchId('')} style={[styles.chip, batchId === '' && styles.chipOn]}>
-              <Text style={[styles.chipTxt, batchId === '' && { color: '#fff' }]}>Unassigned</Text>
+            <Pressable onPress={() => setBatchId('')} style={[styles.chip, { backgroundColor: batchId === '' ? C.primary : C.sf, borderColor: batchId === '' ? C.primary : C.bd }]}>
+              <Text style={[styles.chipTxt, { color: batchId === '' ? C.onPrimary : C.tx }]}>Unassigned</Text>
             </Pressable>
             {activeBatches.map((b) => (
-              <Pressable key={b.id} onPress={() => setBatchId(b.id)} style={[styles.chip, batchId === b.id && styles.chipOn]}>
-                <Text style={[styles.chipTxt, batchId === b.id && { color: '#fff' }]}>{b.name}</Text>
+              <Pressable key={b.id} onPress={() => setBatchId(b.id)} style={[styles.chip, { backgroundColor: batchId === b.id ? C.primary : C.sf, borderColor: batchId === b.id ? C.primary : C.bd }]}>
+                <Text style={[styles.chipTxt, { color: batchId === b.id ? C.onPrimary : C.tx }]}>{b.name}</Text>
               </Pressable>
             ))}
           </ScrollView>
@@ -51,8 +51,8 @@ export default function AddDurianScreen() {
         <Card style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
           <Illustration name="perm" size={48} />
           <View style={{ flex: 1 }}>
-            <Text style={styles.h3}>{cfg.rpiConnected ? 'RPi 4 Box Mic Ready' : 'RPi 4 Disconnected'}</Text>
-            <Text style={styles.mut}>Connected to {cfg.rpiHost} · Live audio monitor enabled.</Text>
+            <Text style={[styles.h3, { color: C.tx }]}>{cfg.rpiConnected ? 'RPi 4 Box Mic Ready' : 'RPi 4 Disconnected'}</Text>
+            <Text style={[styles.mut, { color: C.tx2 }]}>Connected to {cfg.rpiHost} · Live audio monitor enabled.</Text>
           </View>
         </Card>
 

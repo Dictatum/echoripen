@@ -24,22 +24,22 @@ export default function BatchesScreen() {
         </View>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingVertical: 12 }}>
           {['All', 'Active', 'Completed', 'Archived'].map((c) => (
-            <Pressable key={c} onPress={() => setF(c)} style={[styles.chip, f === c && styles.chipOn]}>
-              <Text style={[styles.chipTxt, f === c && { color: '#fff' }]}>{c}</Text>
+            <Pressable key={c} onPress={() => setF(c)} style={[styles.chip, { backgroundColor: f === c ? C.primary : C.sf, borderColor: f === c ? C.primary : C.bd }]}>
+              <Text style={[styles.chipTxt, { color: f === c ? C.onPrimary : C.tx }]}>{c}</Text>
             </Pressable>
           ))}
         </ScrollView>
         {list.map((b) => {
           const count = recs.filter((x) => x.b === b.id).length;
           return (
-            <Pressable key={b.id} onPress={() => router.push(`/batches/${b.id}`)} style={styles.rc}>
+            <Pressable key={b.id} onPress={() => router.push(`/batches/${b.id}`)} style={[styles.rc, { backgroundColor: C.sf, borderColor: C.bd }]}>
               <Illustration name="crate" size={52} />
               <View style={{ flex: 1 }}>
                 <View style={styles.sp}>
-                  <Text style={styles.h3}>{b.name}</Text>
+                  <Text style={[styles.h3, { color: C.tx }]}>{b.name}</Text>
                   <Badge label={b.st} />
                 </View>
-                <Text style={styles.mut}>{b.id} · {count}{b.q ? ` of ${b.q}` : ''} assessed</Text>
+                <Text style={[styles.mut, { color: C.tx2 }]}>{b.id} · {count}{b.q ? ` of ${b.q}` : ''} assessed</Text>
               </View>
             </Pressable>
           );
