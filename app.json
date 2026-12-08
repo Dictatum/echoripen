@@ -1,0 +1,29 @@
+{
+  "expo": {
+    "name": "ECHORIPEN",
+    "slug": "echoripen",
+    "version": "1.0.0",
+    "scheme": "echoripen",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.echoripen.app"
+    },
+    "android": {
+      "package": "com.echoripen.app",
+      "usesCleartextTraffic": true,
+      "permissions": [
+        "INTERNET",
+        "ACCESS_WIFI_STATE",
+        "ACCESS_NETWORK_STATE"
+      ]
+    },
+    "plugins": [
+      "expo-router",
+      "expo-sqlite",
+      "expo-font",
+      "expo-asset"
+    ]
+  }
+}
