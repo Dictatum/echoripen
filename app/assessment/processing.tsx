@@ -1,0 +1,54 @@
+import React, { useEffect, useState } from 'react';
+import { View, Text, StyleSheet } from 'react-native';
+import { useRouter } from 'expo-router';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { COLORS } from '@/constants/theme';
+import { useEchoStore } from '@/stores/useEchoStore';
+import { requestRpiAssessment } from '@/services/rpi';
+import { Illustration } from '@/components/Illustration';
+
+const STAGES = ['Receiving chamber audio', 'Validating tap signal on RPi 4', 'Extracting MFCC features on RPi 4', 'Running TFLite model on RPi 4', 'Sending result to mobile app'];
+
+export default function ProcessingScreen() {
+  const router = useRouter();
+  const { draft, cfg, setDraft } = useEchoStore();
+  const [stage, setStage] = useState(0);
+
+  useEffect(() => {
+    const iv = setInterval(() => setStage((s) => (s < 4 ? s + 1 : 4)), 420);
+    const run = async () => {
+      await new Promise((r) => setTimeout(r, 1800));
+      const res = await requestRpiAssessment(cfg.rpiHost, draft?.id || 'DUR-0000', cfg.demoMode);
+      setDraft({ ...draft, ...res });
+      router.replace('/assessment/result');
+    };
+    run();
+    return () => clearInterval(iv);
+  }, []);
+
+  return (
+    <SafeAreaView style={styles.root}>
+      <Illustration name="proc" size={160} />
+      <Text style={styles.h2}>Analyzing on RPi 4</Text>
+      <Text style={styles.mut}>{cfg.demoMode ? 'Demo Simulation Mode' : `RPi 4 TFLite (${cfg.rpiHost})`}</Text>
+      <View style={styles.list}>
+        {STAGES.map((s, i) => (
+          <View key={s} style={styles.row}>
+            <View style={[styles.dot, i <= stage && { backgroundColor: COLORS.signal }]} />
+            <Text style={[styles.txt, i <= stage && { color: COLORS.tx, fontWeight: '700' }]}>{s}</Text>
+          </View>
+        ))}
+      </View>
+    </SafeAreaView>
+  );
+}
+
+const styles = StyleSheet.create({
+  root: { flex: 1, backgroundColor: COLORS.bg, alignItems: 'center', justifyContent: 'center', padding: 24, gap: 10 },
+  h2: { fontSize: 20, fontWeight: '800', color: COLORS.tx },
+  mut: { fontSize: 13, color: COLORS.tx2 },
+  list: { width: '100%', maxWidth: 280, gap: 10, marginTop: 14 },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  dot: { width: 8, height: 8, borderRadius: 9, backgroundColor: COLORS.bd },
+  txt: { fontSize: 13, color: COLORS.tx2, fontWeight: '500' },
+});
