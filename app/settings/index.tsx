@@ -1,0 +1,81 @@
+import React from 'react';
+import { View, Text, ScrollView, Pressable, Switch, Alert, StyleSheet } from 'react-native';
+import { useRouter } from 'expo-router';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { ChevronLeft, ChevronRight, LogOut } from 'lucide-react-native';
+import { COLORS } from '@/constants/theme';
+import { useEchoStore } from '@/stores/useEchoStore';
+import { Card, Btn } from '@/components/UI';
+
+export default function SettingsScreen() {
+  const router = useRouter();
+  const { cfg, setCfg, recs } = useEchoStore();
+
+  const row = (route: string, label: string, val?: string) => (
+    <Pressable key={route} onPress={() => router.push(route as any)} style={styles.rc}>
+      <Text style={styles.h3}>{label}</Text>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+        {val && <Text style={styles.mut}>{val}</Text>}
+        <ChevronRight size={18} color={COLORS.tx2} />
+      </View>
+    </Pressable>
+  );
+
+  const onLogout = () =>
+    Alert.alert('Log out of ECHORIPEN?', 'You will return to the splash screen and onboarding intro.', [
+      { text: 'Cancel', style: 'cancel' },
+      { text: 'Log Out', style: 'destructive', onPress: () => setCfg({ onboarded: false }) },
+    ]);
+
+  return (
+    <SafeAreaView style={{ flex: 1, backgroundColor: COLORS.bg }}>
+      <ScrollView contentContainerStyle={styles.body}>
+        <View style={styles.hd}>
+          <Pressable onPress={() => router.back()} style={styles.ib}><ChevronLeft size={20} color={COLORS.tx} /></Pressable>
+          <Text style={styles.h1}>Settings</Text>
+        </View>
+
+        <Card style={styles.sp}>
+          <Text style={styles.h3}>Appearance</Text>
+          <View style={styles.seg}>
+            {(['light', 'dark', 'system'] as const).map((m) => (
+              <Pressable key={m} onPress={() => setCfg({ theme: m })} style={[styles.segBtn, (cfg.theme || 'light') === m && styles.segOn]}>
+                <Text style={[styles.segTxt, (cfg.theme || 'light') === m && { color: '#fff' }]}>{m[0].toUpperCase() + m.slice(1)}</Text>
+              </Pressable>
+            ))}
+          </View>
+        </Card>
+
+        <Card style={styles.sp}>
+          <View style={{ flex: 1, paddingRight: 12 }}>
+            <Text style={styles.h3}>Demo Mode</Text>
+            <Text style={styles.mut}>Auto-disables when connected to real RPi 4</Text>
+          </View>
+          <Switch value={cfg.demoMode} onValueChange={(v) => setCfg({ demoMode: v })} trackColor={{ true: COLORS.signal }} />
+        </Card>
+
+        {row('/settings/audio', 'RPi 4 Wi-Fi & Box Mic', cfg.rpiConnected ? 'Connected' : 'Offline')}
+        {row('/settings/model', 'Model Information', 'RPi 4')}
+        {row('/settings/data', 'Data Management', `${recs.length} recs`)}
+        {row('/about', 'About ECHORIPEN', 'v1.0')}
+
+        <Btn label="Log Out" variant="red" icon={<LogOut size={18} color="#fff" />} onPress={onLogout} style={{ marginTop: 24 }} />
+      </ScrollView>
+    </SafeAreaView>
+  );
+}
+
+const styles = StyleSheet.create({
+  body: { padding: 20, paddingBottom: 40 },
+  hd: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  ib: { width: 44, height: 44, borderRadius: 22, backgroundColor: COLORS.sf, borderWidth: 1, borderColor: COLORS.bd, alignItems: 'center', justifyContent: 'center' },
+  h1: { fontSize: 22, fontWeight: '800', color: COLORS.tx },
+  h3: { fontSize: 15, fontWeight: '700', color: COLORS.tx },
+  mut: { fontSize: 13, color: COLORS.tx2 },
+  sp: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  rc: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', backgroundColor: COLORS.sf, borderWidth: 1, borderColor: COLORS.bd, borderRadius: 20, padding: 16, marginTop: 10 },
+  seg: { flexDirection: 'row', backgroundColor: COLORS.sf2, borderRadius: 99, padding: 3, gap: 2 },
+  segBtn: { paddingHorizontal: 12, paddingVertical: 6, borderRadius: 99 },
+  segOn: { backgroundColor: COLORS.primary },
+  segTxt: { fontSize: 12, fontWeight: '700', color: COLORS.tx2 },
+});
