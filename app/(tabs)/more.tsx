@@ -1,0 +1,74 @@
+import React from 'react';
+import { View, Text, ScrollView, Pressable, Alert, StyleSheet } from 'react-native';
+import { useRouter } from 'expo-router';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { Layers, Mic, LayoutGrid, Download, Settings, Info, LogOut, ChevronRight } from 'lucide-react-native';
+import { COLORS } from '@/constants/theme';
+import { useEchoStore } from '@/stores/useEchoStore';
+import { Illustration } from '@/components/Illustration';
+import { Btn } from '@/components/UI';
+
+export default function MoreScreen() {
+  const router = useRouter();
+  const { recs, batches, setCfg } = useEchoStore();
+
+  const row = (route: string, title: string, sub: string, Icon: any) => (
+    <Pressable key={route} onPress={() => router.push(route as any)} style={styles.rc}>
+      <View style={styles.icBox}><Icon size={19} color={COLORS.accent} /></View>
+      <View style={{ flex: 1 }}>
+        <Text style={styles.h3}>{title}</Text>
+        <Text style={styles.mut}>{sub}</Text>
+      </View>
+      <ChevronRight size={18} color={COLORS.tx2} />
+    </Pressable>
+  );
+
+  const onLogout = () =>
+    Alert.alert('Log out of ECHORIPEN?', 'You will return to the splash screen and onboarding intro.', [
+      { text: 'Cancel', style: 'cancel' },
+      { text: 'Log Out', style: 'destructive', onPress: () => setCfg({ onboarded: false }) },
+    ]);
+
+  return (
+    <SafeAreaView style={{ flex: 1, backgroundColor: COLORS.bg }}>
+      <ScrollView contentContainerStyle={styles.body}>
+        <Text style={styles.h1}>More</Text>
+        <View style={styles.banner}>
+          <Illustration name="logo" size={52} />
+          <View style={{ flex: 1 }}>
+            <View style={styles.sp}>
+              <Text style={{ color: '#fff', fontSize: 18, fontWeight: '800' }}>ECHORIPEN</Text>
+              <View style={styles.offBadge}><Text style={{ fontSize: 11, fontWeight: '700', color: '#0A0A0A' }}>Offline</Text></View>
+            </View>
+            <Text style={{ color: '#A8ACA8', fontSize: 13, marginTop: 4 }}>{recs.length} assessments · {batches.length} batches</Text>
+          </View>
+        </View>
+
+        <Text style={styles.lbl}>TOOLS & ANALYTICS</Text>
+        {row('/reports', 'Reports', 'Summaries, charts, and CSV export', Layers)}
+        {row('/settings/audio', 'RPi 4 & Box Mic', 'Wi-Fi host and live level monitor', Mic)}
+        {row('/settings/model', 'Model Information', 'TFLite MFCC-CNN specifications', LayoutGrid)}
+        {row('/settings/data', 'Data Management', 'Local storage, JSON backup & restore', Download)}
+
+        <Text style={styles.lbl}>APPLICATION</Text>
+        {row('/settings', 'Settings', 'Demo mode and preferences', Settings)}
+        {row('/about', 'About ECHORIPEN', 'Research project and version info', Info)}
+
+        <Btn label="Log Out" variant="red" icon={<LogOut size={18} color="#fff" />} onPress={onLogout} style={{ marginTop: 24 }} />
+      </ScrollView>
+    </SafeAreaView>
+  );
+}
+
+const styles = StyleSheet.create({
+  body: { padding: 20, paddingBottom: 120 },
+  h1: { fontSize: 24, fontWeight: '800', color: COLORS.tx },
+  h3: { fontSize: 15, fontWeight: '700', color: COLORS.tx },
+  mut: { fontSize: 13, color: COLORS.tx2 },
+  sp: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  banner: { backgroundColor: COLORS.heroBg, borderRadius: 24, padding: 18, marginTop: 14, flexDirection: 'row', alignItems: 'center', gap: 14 },
+  offBadge: { backgroundColor: COLORS.accent, paddingHorizontal: 10, paddingVertical: 3, borderRadius: 99 },
+  lbl: { fontSize: 11, fontWeight: '700', color: COLORS.tx2, letterSpacing: 0.7, marginTop: 20, marginBottom: 6, marginLeft: 4 },
+  rc: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: COLORS.sf, borderWidth: 1, borderColor: COLORS.bd, borderRadius: 20, padding: 12, marginTop: 8 },
+  icBox: { width: 42, height: 42, borderRadius: 14, backgroundColor: COLORS.heroBg, alignItems: 'center', justifyContent: 'center' },
+});
