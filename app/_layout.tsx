@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { View, Text, Animated, StyleSheet } from 'react-native';
+import { View, Text, TextInput, Animated, StyleSheet } from 'react-native';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
@@ -8,6 +8,13 @@ import { useEchoStore } from '@/stores/useEchoStore';
 import { COLORS, useTheme } from '@/constants/theme';
 import { Illustration, IllustrationName } from '@/components/Illustration';
 import { Btn } from '@/components/UI';
+
+const T = Text as any;
+T.defaultProps = T.defaultProps || {};
+T.defaultProps.style = [{ fontFamily: 'PlusJakartaSans_500Medium' }, T.defaultProps.style];
+const TI = TextInput as any;
+TI.defaultProps = TI.defaultProps || {};
+TI.defaultProps.style = [{ fontFamily: 'PlusJakartaSans_500Medium' }, TI.defaultProps.style];
 
 const OB: [IllustrationName, string, string][] = [
   ['aco', 'Listen to the tap', 'Tap a durian in the chamber and let ECHORIPEN hear its ripeness through sound.'],

@@ -5,3 +5,5 @@ web-build/
 pi-lcd/
 *.log
 .DS_Store
+
+apk/
