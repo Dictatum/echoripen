@@ -212,7 +212,8 @@ add(){const id='DUR-'+(D.seq+1);return hd('Add Durian',1)+`<div class=center sty
 <div class=card><div class="row sp"><div><div class=mut>Durian ID (Auto-generated)</div><h2 style="margin:2px 0 0">${id}</h2></div><span class="badge n">Ready</span></div>
 <label for=bsel>Batch (optional)</label><select id=bsel><option value="">Unassigned</option>${D.batches.filter(b=>b.st=='active').map(b=>`<option value="${b.id}" ${V.b==b.id?'selected':''}>${b.name} (${b.id})</option>`).join('')}</select></div>
 <div class="card row">${art.perm(48)}<div class=grow><h3>${D.cfg.rpiConnected?'RPi 4 Box Mic Ready':'RPi 4 Disconnected'}</h3><div class=mut>${D.cfg.rpiConnected?'Connected to '+D.cfg.rpiHost+' · Live audio monitor enabled.':'Connect to the RPi 4 Wi-Fi hotspot in Audio Settings.'}</div></div></div>
-<div class=actions><button class="btn red" data-a=tab data-p=home>Cancel</button><button class="btn" style="flex:1.5" data-a=start>${ic('mic',18)} Start Recording</button></div>`},
+<div class=actions><button class="btn red" data-a=tab data-p=home>Cancel</button><button class="btn" style="flex:1.5" data-a=start>${ic('mic',18)} Start Recording</button></div>
+<label class="btn s f" style="margin-top:10px;background:transparent;border:1px solid var(--bd);cursor:pointer">${ic('ul',18)} Upload Sound (Test)<input type=file id=upa accept="audio/*" hidden></label>`},
 
 /* S03 Audio Recording */
 rec(){const s=V.st;
@@ -400,6 +401,7 @@ function dl(n,t,s){const a=document.createElement('a');a.href=URL.createObjectUR
 document.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(t&&A[t.dataset.a])A[t.dataset.a](t.dataset.p)});
 document.addEventListener('input',e=>{if(e.target.id=='bq'){BF.q=e.target.value;render();const q=$('#bq');q.focus();q.setSelectionRange(99,99)}if(e.target.id=='q'){H.q=e.target.value;lst()}});
 document.addEventListener('change',e=>{const t=e.target;if(t.id=='fs'){H.s=t.value;lst()}if(t.id=='rb'){V.b=t.value;render()}if(t.id=='rcf'){RC.from=t.value;render()}if(t.id=='rct'){RC.to=t.value;render()}
+ if(t.id=='upa'&&t.files[0]){V.cur={id:'DUR-'+(++D.seq),b:($('#bsel')||{}).value||'',att:1};save();analyze(t.files[0],4800)}
  if(t.id=='rf'&&t.files[0])t.files[0].text().then(s=>{try{const j=JSON.parse(s);if(!Array.isArray(j.recs)||!Array.isArray(j.batches)||j.recs.some(r=>!CL.includes(r.cls)||isNaN(r.ts)))throw 0;ask('Restore backup?','This will replace '+D.recs.length+' current assessments with '+j.recs.length+' records from the backup.','Restore Data',()=>{D=j;if(!D.cfg)D.cfg={theme:'light',lastBackup:null};save();applyTheme();render();toast('Backup restored')})}catch(x){toast('Not a valid ECHORIPEN backup')}})});
 
 /* Onboarding with Premium SVGs */

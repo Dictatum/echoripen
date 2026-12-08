@@ -2,7 +2,8 @@ import React, { useState } from 'react';
 import { View, Text, ScrollView, Pressable, StyleSheet } from 'react-native';
 import { useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Mic } from 'lucide-react-native';
+import { Mic, Upload } from 'lucide-react-native';
+import * as DocumentPicker from 'expo-document-picker';
 import { COLORS, useTheme } from '@/constants/theme';
 import { useEchoStore } from '@/stores/useEchoStore';
 import { Illustration } from '@/components/Illustration';
@@ -19,6 +20,14 @@ export default function AddDurianScreen() {
     const id = nextDurianId();
     setDraft({ id, b: batchId, att: 1 });
     router.push('/assessment/recording');
+  };
+
+  const uploadSound = async () => {
+    const res = await DocumentPicker.getDocumentAsync({ type: 'audio/*', copyToCacheDirectory: true });
+    if (res.canceled || !res.assets?.[0]) return;
+    const id = nextDurianId();
+    setDraft({ id, b: batchId, att: 1, audioUri: res.assets[0].uri });
+    router.push('/assessment/processing');
   };
 
   return (
@@ -60,6 +69,13 @@ export default function AddDurianScreen() {
           <Btn label="Cancel" variant="red" onPress={() => router.replace('/(tabs)')} style={{ flex: 1 }} />
           <Btn label="Start Recording" icon={<Mic size={18} color="#fff" />} onPress={start} style={{ flex: 1.5 }} />
         </View>
+        <Btn
+          label="Upload Sound (Test)"
+          variant="outline"
+          icon={<Upload size={17} color={C.tx} />}
+          onPress={uploadSound}
+          style={{ marginTop: 10 }}
+        />
       </ScrollView>
     </SafeAreaView>
   );
