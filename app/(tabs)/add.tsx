@@ -3,7 +3,7 @@ import { View, Text, ScrollView, Pressable, StyleSheet } from 'react-native';
 import { useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Mic } from 'lucide-react-native';
-import { COLORS } from '@/constants/theme';
+import { COLORS, useTheme } from '@/constants/theme';
 import { useEchoStore } from '@/stores/useEchoStore';
 import { Illustration } from '@/components/Illustration';
 import { Card, Btn, Badge } from '@/components/UI';
@@ -11,6 +11,7 @@ import { Card, Btn, Badge } from '@/components/UI';
 export default function AddDurianScreen() {
   const router = useRouter();
   const { seq, batches, cfg, nextDurianId, setDraft } = useEchoStore();
+  const { C } = useTheme();
   const [batchId, setBatchId] = useState('');
   const activeBatches = batches.filter((b) => b.st === 'active');
 
@@ -21,9 +22,9 @@ export default function AddDurianScreen() {
   };
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: COLORS.bg }}>
+    <SafeAreaView style={{ flex: 1, backgroundColor: C.bg }}>
       <ScrollView contentContainerStyle={styles.body}>
-        <Text style={styles.h1}>Add Durian</Text>
+        <Text style={[styles.h1, { color: C.tx }]}>Add Durian</Text>
         <View style={styles.illBg}><Illustration name="aco" size={140} /></View>
 
         <Card>

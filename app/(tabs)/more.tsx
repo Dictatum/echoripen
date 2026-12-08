@@ -3,7 +3,7 @@ import { View, Text, ScrollView, Pressable, Alert, StyleSheet } from 'react-nati
 import { useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Layers, Mic, LayoutGrid, Download, Settings, Info, LogOut, ChevronRight } from 'lucide-react-native';
-import { COLORS } from '@/constants/theme';
+import { COLORS, useTheme } from '@/constants/theme';
 import { useEchoStore } from '@/stores/useEchoStore';
 import { Illustration } from '@/components/Illustration';
 import { Btn } from '@/components/UI';
@@ -11,15 +11,16 @@ import { Btn } from '@/components/UI';
 export default function MoreScreen() {
   const router = useRouter();
   const { recs, batches, setCfg } = useEchoStore();
+  const { C } = useTheme();
 
   const row = (route: string, title: string, sub: string, Icon: any) => (
-    <Pressable key={route} onPress={() => router.push(route as any)} style={styles.rc}>
+    <Pressable key={route} onPress={() => router.push(route as any)} style={[styles.rc, { backgroundColor: C.sf, borderColor: C.bd }]}>
       <View style={styles.icBox}><Icon size={19} color={COLORS.accent} /></View>
       <View style={{ flex: 1 }}>
-        <Text style={styles.h3}>{title}</Text>
-        <Text style={styles.mut}>{sub}</Text>
+        <Text style={[styles.h3, { color: C.tx }]}>{title}</Text>
+        <Text style={[styles.mut, { color: C.tx2 }]}>{sub}</Text>
       </View>
-      <ChevronRight size={18} color={COLORS.tx2} />
+      <ChevronRight size={18} color={C.tx2} />
     </Pressable>
   );
 
@@ -30,9 +31,9 @@ export default function MoreScreen() {
     ]);
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: COLORS.bg }}>
+    <SafeAreaView style={{ flex: 1, backgroundColor: C.bg }}>
       <ScrollView contentContainerStyle={styles.body}>
-        <Text style={styles.h1}>More</Text>
+        <Text style={[styles.h1, { color: C.tx }]}>More</Text>
         <View style={styles.banner}>
           <Illustration name="logo" size={52} />
           <View style={{ flex: 1 }}>

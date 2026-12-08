@@ -5,7 +5,7 @@ import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { useFonts, PlusJakartaSans_400Regular, PlusJakartaSans_500Medium, PlusJakartaSans_600SemiBold, PlusJakartaSans_700Bold, PlusJakartaSans_800ExtraBold } from '@expo-google-fonts/plus-jakarta-sans';
 import { useEchoStore } from '@/stores/useEchoStore';
-import { COLORS } from '@/constants/theme';
+import { COLORS, useTheme } from '@/constants/theme';
 import { Illustration, IllustrationName } from '@/components/Illustration';
 import { Btn } from '@/components/UI';
 
@@ -17,6 +17,7 @@ const OB: [IllustrationName, string, string][] = [
 
 export default function RootLayout() {
   const { hydrated, hydrate, cfg, setCfg } = useEchoStore();
+  const { C, isDark } = useTheme();
   const [step, setStep] = useState<'splash' | number | 'done'>('splash');
   const bar = useRef(new Animated.Value(0)).current;
   const [fontsLoaded] = useFonts({
@@ -43,8 +44,8 @@ export default function RootLayout() {
 
   return (
     <SafeAreaProvider>
-      <StatusBar style={step === 'done' ? 'dark' : 'light'} />
-      <Stack screenOptions={{ headerShown: false, animation: 'none', contentStyle: { backgroundColor: COLORS.bg } }} />
+      <StatusBar style={step === 'done' && !isDark ? 'dark' : 'light'} />
+      <Stack screenOptions={{ headerShown: false, animation: 'none', contentStyle: { backgroundColor: C.bg } }} />
       {step !== 'done' && (
         <View style={[StyleSheet.absoluteFill, styles.intro]}>
           {step === 'splash' ? (

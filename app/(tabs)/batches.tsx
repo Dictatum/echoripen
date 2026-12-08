@@ -3,7 +3,7 @@ import { View, Text, ScrollView, Pressable, StyleSheet } from 'react-native';
 import { useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Plus } from 'lucide-react-native';
-import { COLORS } from '@/constants/theme';
+import { COLORS, useTheme } from '@/constants/theme';
 import { useEchoStore } from '@/stores/useEchoStore';
 import { Illustration } from '@/components/Illustration';
 import { Btn, Badge } from '@/components/UI';
@@ -11,14 +11,15 @@ import { Btn, Badge } from '@/components/UI';
 export default function BatchesScreen() {
   const router = useRouter();
   const { batches, recs } = useEchoStore();
+  const { C } = useTheme();
   const [f, setF] = useState('All');
   const list = batches.filter((b) => f === 'All' || b.st === f.toLowerCase());
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: COLORS.bg }}>
+    <SafeAreaView style={{ flex: 1, backgroundColor: C.bg }}>
       <ScrollView contentContainerStyle={styles.body}>
         <View style={styles.sp}>
-          <Text style={styles.h1}>Batches</Text>
+          <Text style={[styles.h1, { color: C.tx }]}>Batches</Text>
           <Btn label="New" icon={<Plus size={16} color="#fff" />} onPress={() => router.push('/batches/form')} style={{ minHeight: 42, borderRadius: 99 }} />
         </View>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingVertical: 12 }}>

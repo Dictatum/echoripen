@@ -3,7 +3,7 @@ import { View, Text, ScrollView, Pressable, StyleSheet } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Settings, Mic, ChevronRight } from 'lucide-react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { COLORS } from '@/constants/theme';
+import { COLORS, useTheme } from '@/constants/theme';
 import { useEchoStore } from '@/stores/useEchoStore';
 import { pingRpi } from '@/services/rpi';
 import { Illustration } from '@/components/Illustration';
@@ -12,6 +12,7 @@ import { Card, Btn, Badge, StatPills, RpiCheckModal } from '@/components/UI';
 export default function DashboardScreen() {
   const router = useRouter();
   const { recs, batches, cfg, setCfg } = useEchoStore();
+  const { C } = useTheme();
   const [modal, setModal] = useState<'closed' | 'checking' | 'offline'>('closed');
 
   const today = new Date().toDateString();
@@ -28,12 +29,12 @@ export default function DashboardScreen() {
   };
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: COLORS.bg }}>
+    <SafeAreaView style={{ flex: 1, backgroundColor: C.bg }}>
       <ScrollView contentContainerStyle={styles.body}>
         <View style={styles.top}>
           <View style={styles.row}>
             <Illustration name="logo" size={34} />
-            <Text style={styles.logoTxt}>ECHORIPEN</Text>
+            <Text style={[styles.logoTxt, { color: C.tx }]}>ECHORIPEN</Text>
           </View>
           <View style={styles.row}>
             <Pressable onPress={() => router.push('/settings/audio')} style={styles.wifiPill}>
@@ -42,8 +43,8 @@ export default function DashboardScreen() {
                 {cfg.rpiConnected ? 'RPi 4 Wi-Fi' : 'RPi 4 Offline'}
               </Text>
             </Pressable>
-            <Pressable onPress={() => router.push('/settings')} style={styles.ib}>
-              <Settings size={20} color={COLORS.tx} />
+            <Pressable onPress={() => router.push('/settings')} style={[styles.ib, { backgroundColor: C.sf, borderColor: C.bd }]}>
+              <Settings size={20} color={C.tx} />
             </Pressable>
           </View>
         </View>

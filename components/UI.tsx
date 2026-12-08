@@ -2,12 +2,13 @@ import React, { useRef } from 'react';
 import { View, Text, Pressable, Animated, StyleSheet, ActivityIndicator, Modal } from 'react-native';
 import * as Haptics from 'expo-haptics';
 import Svg, { Circle } from 'react-native-svg';
-import { COLORS, CLASSES, RipenessClass, classColor } from '@/constants/theme';
+import { COLORS, CLASSES, RipenessClass, classColor, useTheme } from '@/constants/theme';
 import { Assessment } from '@/types';
 import { Illustration } from './Illustration';
 
 export function Card({ children, style }: { children: React.ReactNode; style?: any }) {
-  return <View style={[styles.card, style]}>{children}</View>;
+  const { C } = useTheme();
+  return <View style={[styles.card, { backgroundColor: C.sf, borderColor: C.bd }, style]}>{children}</View>;
 }
 
 export function Btn({
@@ -16,10 +17,11 @@ export function Btn({
   label: string; onPress: () => void; variant?: 'primary' | 'secondary' | 'red' | 'accent' | 'outline';
   icon?: React.ReactNode; style?: any; disabled?: boolean;
 }) {
+  const { C } = useTheme();
   const scale = useRef(new Animated.Value(1)).current;
-  const bg = variant === 'red' ? COLORS.red : variant === 'secondary' ? COLORS.sf2 : variant === 'accent' ? COLORS.accent : variant === 'outline' ? 'transparent' : COLORS.primary;
-  const fg = variant === 'secondary' || variant === 'accent' || variant === 'outline' ? COLORS.tx : COLORS.onPrimary;
-  const bd = variant === 'outline' ? { borderWidth: 1, borderColor: COLORS.bd } : null;
+  const bg = variant === 'red' ? C.red : variant === 'secondary' ? C.sf2 : variant === 'accent' ? C.accent : variant === 'outline' ? 'transparent' : C.primary;
+  const fg = variant === 'secondary' || variant === 'outline' ? C.tx : variant === 'accent' ? '#0A0A0A' : C.onPrimary;
+  const bd = variant === 'outline' ? { borderWidth: 1, borderColor: C.bd } : null;
   return (
     <Animated.View style={[{ transform: [{ scale }] }, style]}>
       <Pressable

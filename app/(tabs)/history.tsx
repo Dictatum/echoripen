@@ -3,7 +3,7 @@ import { View, Text, ScrollView, TextInput, Pressable, StyleSheet } from 'react-
 import { useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ChevronRight } from 'lucide-react-native';
-import { COLORS, CLASSES } from '@/constants/theme';
+import { COLORS, CLASSES, useTheme } from '@/constants/theme';
 import { useEchoStore } from '@/stores/useEchoStore';
 import { Illustration } from '@/components/Illustration';
 import { Card, Badge, DonutChart } from '@/components/UI';
@@ -11,6 +11,7 @@ import { Card, Badge, DonutChart } from '@/components/UI';
 export default function HistoryScreen() {
   const router = useRouter();
   const { recs, batches } = useEchoStore();
+  const { C } = useTheme();
   const [q, setQ] = useState('');
   const [cls, setCls] = useState<string>('All');
 
@@ -20,9 +21,9 @@ export default function HistoryScreen() {
   );
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: COLORS.bg }}>
+    <SafeAreaView style={{ flex: 1, backgroundColor: C.bg }}>
       <ScrollView contentContainerStyle={styles.body}>
-        <Text style={styles.h1}>History</Text>
+        <Text style={[styles.h1, { color: C.tx }]}>History</Text>
         {recs.length > 0 && (
           <Card style={{ flexDirection: 'row', alignItems: 'center', gap: 16 }}>
             <DonutChart recs={recs} />

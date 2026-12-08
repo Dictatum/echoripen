@@ -3,20 +3,21 @@ import { View, Text, ScrollView, Pressable, Switch, Alert, StyleSheet } from 're
 import { useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ChevronLeft, ChevronRight, LogOut } from 'lucide-react-native';
-import { COLORS } from '@/constants/theme';
+import { COLORS, useTheme } from '@/constants/theme';
 import { useEchoStore } from '@/stores/useEchoStore';
 import { Card, Btn } from '@/components/UI';
 
 export default function SettingsScreen() {
   const router = useRouter();
   const { cfg, setCfg, recs } = useEchoStore();
+  const { C } = useTheme();
 
   const row = (route: string, label: string, val?: string) => (
-    <Pressable key={route} onPress={() => router.push(route as any)} style={styles.rc}>
-      <Text style={styles.h3}>{label}</Text>
+    <Pressable key={route} onPress={() => router.push(route as any)} style={[styles.rc, { backgroundColor: C.sf, borderColor: C.bd }]}>
+      <Text style={[styles.h3, { color: C.tx }]}>{label}</Text>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-        {val && <Text style={styles.mut}>{val}</Text>}
-        <ChevronRight size={18} color={COLORS.tx2} />
+        {val && <Text style={[styles.mut, { color: C.tx2 }]}>{val}</Text>}
+        <ChevronRight size={18} color={C.tx2} />
       </View>
     </Pressable>
   );
@@ -28,19 +29,19 @@ export default function SettingsScreen() {
     ]);
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: COLORS.bg }}>
+    <SafeAreaView style={{ flex: 1, backgroundColor: C.bg }}>
       <ScrollView contentContainerStyle={styles.body}>
         <View style={styles.hd}>
-          <Pressable onPress={() => router.back()} style={styles.ib}><ChevronLeft size={20} color={COLORS.tx} /></Pressable>
-          <Text style={styles.h1}>Settings</Text>
+          <Pressable onPress={() => router.back()} style={[styles.ib, { backgroundColor: C.sf, borderColor: C.bd }]}><ChevronLeft size={20} color={C.tx} /></Pressable>
+          <Text style={[styles.h1, { color: C.tx }]}>Settings</Text>
         </View>
 
         <Card style={styles.sp}>
-          <Text style={styles.h3}>Appearance</Text>
-          <View style={styles.seg}>
+          <Text style={[styles.h3, { color: C.tx }]}>Appearance</Text>
+          <View style={[styles.seg, { backgroundColor: C.sf2 }]}>
             {(['light', 'dark', 'system'] as const).map((m) => (
-              <Pressable key={m} onPress={() => setCfg({ theme: m })} style={[styles.segBtn, (cfg.theme || 'light') === m && styles.segOn]}>
-                <Text style={[styles.segTxt, (cfg.theme || 'light') === m && { color: '#fff' }]}>{m[0].toUpperCase() + m.slice(1)}</Text>
+              <Pressable key={m} onPress={() => setCfg({ theme: m })} style={[styles.segBtn, (cfg.theme || 'light') === m && { backgroundColor: C.primary }]}>
+                <Text style={[styles.segTxt, { color: (cfg.theme || 'light') === m ? C.onPrimary : C.tx2 }]}>{m[0].toUpperCase() + m.slice(1)}</Text>
               </Pressable>
             ))}
           </View>
@@ -48,10 +49,10 @@ export default function SettingsScreen() {
 
         <Card style={styles.sp}>
           <View style={{ flex: 1, paddingRight: 12 }}>
-            <Text style={styles.h3}>Demo Mode</Text>
-            <Text style={styles.mut}>Auto-disables when connected to real RPi 4</Text>
+            <Text style={[styles.h3, { color: C.tx }]}>Demo Mode</Text>
+            <Text style={[styles.mut, { color: C.tx2 }]}>Auto-disables when connected to real RPi 4</Text>
           </View>
-          <Switch value={cfg.demoMode} onValueChange={(v) => setCfg({ demoMode: v })} trackColor={{ true: COLORS.signal }} />
+          <Switch value={cfg.demoMode} onValueChange={(v) => setCfg({ demoMode: v })} trackColor={{ true: C.signal }} />
         </Card>
 
         {row('/settings/audio', 'RPi 4 Wi-Fi & Box Mic', cfg.rpiConnected ? 'Connected' : 'Offline')}
