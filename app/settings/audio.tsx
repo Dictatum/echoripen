@@ -3,7 +3,7 @@ import { View, Text, TextInput, ScrollView, Pressable, Alert, StyleSheet } from 
 import { useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ChevronLeft } from 'lucide-react-native';
-import { COLORS } from '@/constants/theme';
+import { COLORS, useTheme } from '@/constants/theme';
 import { useEchoStore } from '@/stores/useEchoStore';
 import { pingRpi } from '@/services/rpi';
 import { Illustration } from '@/components/Illustration';
@@ -12,6 +12,7 @@ import { Card, Btn } from '@/components/UI';
 export default function AudioConfigScreen() {
   const router = useRouter();
   const { cfg, setCfg } = useEchoStore();
+  const { C } = useTheme();
   const [host, setHost] = useState(cfg.rpiHost);
 
   const testConn = async () => {
@@ -26,20 +27,20 @@ export default function AudioConfigScreen() {
   };
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: COLORS.bg }}>
+    <SafeAreaView style={{ flex: 1, backgroundColor: C.bg }}>
       <ScrollView contentContainerStyle={styles.body}>
         <View style={styles.hd}>
-          <Pressable onPress={() => router.back()} style={styles.ib}><ChevronLeft size={20} color={COLORS.tx} /></Pressable>
-          <Text style={styles.h1}>RPi 4 & Box Mic</Text>
+          <Pressable onPress={() => router.back()} style={[styles.ib, { backgroundColor: C.sf, borderColor: C.bd }]}><ChevronLeft size={20} color={C.tx} /></Pressable>
+          <Text style={[styles.h1, { color: C.tx }]}>RPi 4 & Box Mic</Text>
         </View>
         <Card style={{ alignItems: 'center', gap: 6 }}>
           <Illustration name="perm" size={104} />
-          <Text style={styles.h3}>RPi 4 Local Wi-Fi</Text>
-          <Text style={styles.mut}>{cfg.rpiConnected ? 'Connected' : 'Disconnected'} · {cfg.demoMode ? 'Demo Mode' : 'Live RPi 4'}</Text>
+          <Text style={[styles.h3, { color: C.tx }]}>RPi 4 Local Wi-Fi</Text>
+          <Text style={[styles.mut, { color: C.tx2 }]}>{cfg.rpiConnected ? 'Connected' : 'Disconnected'} · {cfg.demoMode ? 'Demo Mode' : 'Live RPi 4'}</Text>
         </Card>
         <Card>
-          <Text style={styles.lbl}>RPi 4 Local IP / Port</Text>
-          <TextInput value={host} onChangeText={setHost} placeholder="192.168.4.1:8000" style={styles.input} />
+          <Text style={[styles.lbl, { color: C.tx }]}>RPi 4 Local IP / Port</Text>
+          <TextInput value={host} onChangeText={setHost} placeholder="192.168.4.1:8000" placeholderTextColor={C.tx2} style={[styles.input, { backgroundColor: C.sf, borderColor: C.bd, color: C.tx }]} />
           <View style={{ flexDirection: 'row', gap: 10, marginTop: 14 }}>
             <Btn label={cfg.rpiConnected ? 'Disconnect' : 'Simulate Connect'} variant="secondary" onPress={() => setCfg({ rpiConnected: !cfg.rpiConnected })} style={{ flex: 1 }} />
             <Btn label="Ping RPi 4" onPress={testConn} style={{ flex: 1 }} />

@@ -3,7 +3,7 @@ import { View, Text, ScrollView, Alert, StyleSheet } from 'react-native';
 import { useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Check } from 'lucide-react-native';
-import { COLORS, CLASSES, LOCAL_TERM, RECOMMENDATION, classColor } from '@/constants/theme';
+import { COLORS, CLASSES, LOCAL_TERM, RECOMMENDATION, classColor, useTheme } from '@/constants/theme';
 import { useEchoStore } from '@/stores/useEchoStore';
 import { Illustration } from '@/components/Illustration';
 import { Card, Btn } from '@/components/UI';
@@ -11,8 +11,9 @@ import { Card, Btn } from '@/components/UI';
 export default function ResultScreen() {
   const router = useRouter();
   const { draft, saveAssessment, setDraft } = useEchoStore();
+  const { C, isDark } = useTheme();
   if (!draft || !draft.cls) return null;
-  const c = classColor(draft.cls);
+  const c = classColor(draft.cls, isDark);
 
   const onSave = () => {
     const ts = Date.now();
@@ -30,9 +31,9 @@ export default function ResultScreen() {
     ]);
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: COLORS.bg }}>
+    <SafeAreaView style={{ flex: 1, backgroundColor: C.bg }}>
       <ScrollView contentContainerStyle={styles.body}>
-        <Text style={styles.h1}>Assessment Result</Text>
+        <Text style={[styles.h1, { color: C.tx }]}>Assessment Result</Text>
         <Card style={{ backgroundColor: c.bg, borderColor: 'transparent', alignItems: 'center', paddingVertical: 22 }}>
           <Illustration name={draft.cls.toLowerCase() as any} size={150} />
           <Text style={[styles.res, { color: c.text }]}>{draft.cls}</Text>
@@ -40,12 +41,12 @@ export default function ResultScreen() {
         </Card>
 
         <Card>
-          <Text style={styles.h3}>Classification scores</Text>
+          <Text style={[styles.h3, { color: C.tx }]}>Classification scores</Text>
           {CLASSES.map((k) => (
             <View key={k} style={styles.scRow}>
-              <Text style={styles.scLbl}>{k}</Text>
-              <View style={styles.track}><View style={[styles.fill, { width: `${draft.sc![k]}%`, backgroundColor: classColor(k).main }]} /></View>
-              <Text style={styles.scVal}>{draft.sc![k]}%</Text>
+              <Text style={[styles.scLbl, { color: C.tx }]}>{k}</Text>
+              <View style={[styles.track, { backgroundColor: C.sf2 }]}><View style={[styles.fill, { width: `${draft.sc![k]}%`, backgroundColor: classColor(k, isDark).main }]} /></View>
+              <Text style={[styles.scVal, { color: C.tx }]}>{draft.sc![k]}%</Text>
             </View>
           ))}
         </Card>

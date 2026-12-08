@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import { useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { COLORS } from '@/constants/theme';
+import { COLORS, useTheme } from '@/constants/theme';
 import { useEchoStore } from '@/stores/useEchoStore';
 import { requestRpiAssessment } from '@/services/rpi';
 import { Illustration } from '@/components/Illustration';
@@ -12,6 +12,7 @@ const STAGES = ['Receiving chamber audio', 'Validating tap signal on RPi 4', 'Ex
 export default function ProcessingScreen() {
   const router = useRouter();
   const { draft, cfg, setDraft } = useEchoStore();
+  const { C } = useTheme();
   const [stage, setStage] = useState(0);
 
   useEffect(() => {
@@ -27,15 +28,15 @@ export default function ProcessingScreen() {
   }, []);
 
   return (
-    <SafeAreaView style={styles.root}>
+    <SafeAreaView style={[styles.root, { backgroundColor: C.bg }]}>
       <Illustration name="proc" size={160} />
-      <Text style={styles.h2}>Analyzing on RPi 4</Text>
-      <Text style={styles.mut}>{cfg.demoMode ? 'Demo Simulation Mode' : `RPi 4 TFLite (${cfg.rpiHost})`}</Text>
+      <Text style={[styles.h2, { color: C.tx }]}>Analyzing on RPi 4</Text>
+      <Text style={[styles.mut, { color: C.tx2 }]}>{cfg.demoMode ? 'Demo Simulation Mode' : `RPi 4 TFLite (${cfg.rpiHost})`}</Text>
       <View style={styles.list}>
         {STAGES.map((s, i) => (
           <View key={s} style={styles.row}>
-            <View style={[styles.dot, i <= stage && { backgroundColor: COLORS.signal }]} />
-            <Text style={[styles.txt, i <= stage && { color: COLORS.tx, fontWeight: '700' }]}>{s}</Text>
+            <View style={[styles.dot, { backgroundColor: i <= stage ? C.signal : C.bd }]} />
+            <Text style={[styles.txt, { color: i <= stage ? C.tx : C.tx2 }, i <= stage && { fontWeight: '700' }]}>{s}</Text>
           </View>
         ))}
       </View>

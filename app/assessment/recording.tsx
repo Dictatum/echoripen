@@ -3,7 +3,7 @@ import { View, Text, Pressable, StyleSheet } from 'react-native';
 import { useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Square, ChevronLeft } from 'lucide-react-native';
-import { COLORS } from '@/constants/theme';
+import { COLORS, useTheme } from '@/constants/theme';
 import { useEchoStore } from '@/stores/useEchoStore';
 import { Illustration } from '@/components/Illustration';
 import { Btn } from '@/components/UI';
@@ -11,6 +11,7 @@ import { Btn } from '@/components/UI';
 export default function RecordingScreen() {
   const router = useRouter();
   const { draft, cfg } = useEchoStore();
+  const { C } = useTheme();
   const [sec, setSec] = useState(0);
 
   useEffect(() => {
@@ -21,17 +22,17 @@ export default function RecordingScreen() {
   const stop = () => router.replace('/assessment/processing');
 
   return (
-    <SafeAreaView style={styles.root}>
+    <SafeAreaView style={[styles.root, { backgroundColor: C.bg }]}>
       <View style={styles.hd}>
-        <Pressable onPress={() => router.back()} style={styles.ib}><ChevronLeft size={20} color={COLORS.tx} /></Pressable>
+        <Pressable onPress={() => router.back()} style={[styles.ib, { backgroundColor: C.sf, borderColor: C.bd }]}><ChevronLeft size={20} color={C.tx} /></Pressable>
         <View style={styles.dotPill}><View style={styles.redDot} /><Text style={styles.redTxt}>Box Mic Live</Text></View>
       </View>
       <View style={styles.center}>
-        <Text style={styles.mut}>{draft?.id} · {cfg.rpiHost}</Text>
+        <Text style={[styles.mut, { color: C.tx2 }]}>{draft?.id} · {cfg.rpiHost}</Text>
         <Illustration name="rec" size={148} />
-        <Text style={styles.timer}>00:{String(sec).padStart(2, '0')}</Text>
+        <Text style={[styles.timer, { color: C.tx }]}>00:{String(sec).padStart(2, '0')}</Text>
         <View style={styles.mon}><Text style={{ fontSize: 11, fontWeight: '700', color: '#0A0A0A' }}>Real-time Box Mic Audio Monitor: ON</Text></View>
-        <Text style={[styles.mut, { textAlign: 'center', maxWidth: 270 }]}>Listening to the chamber microphone over RPi 4 Wi-Fi while the durian is tapped.</Text>
+        <Text style={[styles.mut, { color: C.tx2, textAlign: 'center', maxWidth: 270 }]}>Listening to the chamber microphone over RPi 4 Wi-Fi while the durian is tapped.</Text>
       </View>
       <View style={{ alignItems: 'center', gap: 12, paddingBottom: 24 }}>
         <Pressable onPress={stop} style={styles.stopBtn}><Square size={28} color="#fff" fill="#fff" /></Pressable>

@@ -2,20 +2,21 @@ import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { COLORS, RipenessClass } from '@/constants/theme';
+import { COLORS, RipenessClass, useTheme } from '@/constants/theme';
 import { Illustration } from '@/components/Illustration';
 import { Btn, Badge } from '@/components/UI';
 
 export default function SuccessScreen() {
   const router = useRouter();
   const { id, ts, cls } = useLocalSearchParams<{ id: string; ts: string; cls: RipenessClass }>();
+  const { C } = useTheme();
   return (
-    <SafeAreaView style={styles.root}>
+    <SafeAreaView style={[styles.root, { backgroundColor: C.bg }]}>
       <View style={styles.center}>
         <Illustration name="ok" size={160} />
-        <Text style={styles.h2}>Assessment saved</Text>
+        <Text style={[styles.h2, { color: C.tx }]}>Assessment saved</Text>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-          <Text style={{ fontSize: 16, fontWeight: '700', color: COLORS.tx }}>{id}</Text>
+          <Text style={{ fontSize: 16, fontWeight: '700', color: C.tx }}>{id}</Text>
           {cls && <Badge cls={cls} />}
         </View>
       </View>

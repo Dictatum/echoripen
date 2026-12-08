@@ -3,7 +3,7 @@ import { View, Text, TextInput, ScrollView, Pressable, StyleSheet } from 'react-
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ChevronLeft } from 'lucide-react-native';
-import { COLORS } from '@/constants/theme';
+import { COLORS, useTheme } from '@/constants/theme';
 import { useEchoStore } from '@/stores/useEchoStore';
 import { Illustration } from '@/components/Illustration';
 import { Card, Btn } from '@/components/UI';
@@ -12,6 +12,7 @@ export default function BatchFormScreen() {
   const router = useRouter();
   const { id } = useLocalSearchParams<{ id?: string }>();
   const { batches, saveBatch } = useEchoStore();
+  const { C } = useTheme();
   const existing = id ? batches.find((b) => b.id === id) : undefined;
 
   const [name, setName] = useState(existing?.name || '');
@@ -27,26 +28,26 @@ export default function BatchFormScreen() {
   };
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: COLORS.bg }}>
+    <SafeAreaView style={{ flex: 1, backgroundColor: C.bg }}>
       <ScrollView contentContainerStyle={styles.body}>
         <View style={styles.hd}>
-          <Pressable onPress={() => router.back()} style={styles.ib}><ChevronLeft size={20} color={COLORS.tx} /></Pressable>
-          <Text style={styles.h1}>{existing ? 'Edit Batch' : 'Create Batch'}</Text>
+          <Pressable onPress={() => router.back()} style={[styles.ib, { backgroundColor: C.sf, borderColor: C.bd }]}><ChevronLeft size={20} color={C.tx} /></Pressable>
+          <Text style={[styles.h1, { color: C.tx }]}>{existing ? 'Edit Batch' : 'Create Batch'}</Text>
         </View>
         <Card>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
             <Illustration name="crate" size={52} />
-            <View><Text style={styles.mut}>Batch ID</Text><Text style={styles.h3}>{existing?.id || 'Auto-generated'}</Text></View>
+            <View><Text style={[styles.mut, { color: C.tx2 }]}>Batch ID</Text><Text style={[styles.h3, { color: C.tx }]}>{existing?.id || 'Auto-generated'}</Text></View>
           </View>
-          <Text style={styles.lbl}>Batch Name *</Text>
-          <TextInput value={name} onChangeText={(v) => { setName(v); setErr(''); }} placeholder="e.g. Morning Harvest A" style={styles.input} />
+          <Text style={[styles.lbl, { color: C.tx }]}>Batch Name *</Text>
+          <TextInput value={name} onChangeText={(v) => { setName(v); setErr(''); }} placeholder="e.g. Morning Harvest A" placeholderTextColor={C.tx2} style={[styles.input, { backgroundColor: C.sf, borderColor: C.bd, color: C.tx }]} />
           {!!err && <Text style={{ color: COLORS.red, fontSize: 12, marginTop: 4 }}>{err}</Text>}
-          <Text style={styles.lbl}>Expected Quantity (optional)</Text>
-          <TextInput value={qty} onChangeText={setQty} keyboardType="number-pad" placeholder="e.g. 50" style={styles.input} />
-          <Text style={styles.lbl}>Source or Supplier (optional)</Text>
-          <TextInput value={src} onChangeText={setSrc} placeholder="e.g. Local Grower" style={styles.input} />
-          <Text style={styles.lbl}>Notes (optional)</Text>
-          <TextInput value={notes} onChangeText={setNotes} multiline placeholder="Optional notes" style={[styles.input, { height: 76, paddingTop: 10 }]} />
+          <Text style={[styles.lbl, { color: C.tx }]}>Expected Quantity (optional)</Text>
+          <TextInput value={qty} onChangeText={setQty} keyboardType="number-pad" placeholder="e.g. 50" placeholderTextColor={C.tx2} style={[styles.input, { backgroundColor: C.sf, borderColor: C.bd, color: C.tx }]} />
+          <Text style={[styles.lbl, { color: C.tx }]}>Source or Supplier (optional)</Text>
+          <TextInput value={src} onChangeText={setSrc} placeholder="e.g. Local Grower" placeholderTextColor={C.tx2} style={[styles.input, { backgroundColor: C.sf, borderColor: C.bd, color: C.tx }]} />
+          <Text style={[styles.lbl, { color: C.tx }]}>Notes (optional)</Text>
+          <TextInput value={notes} onChangeText={setNotes} multiline placeholder="Optional notes" placeholderTextColor={C.tx2} style={[styles.input, { height: 76, paddingTop: 10, backgroundColor: C.sf, borderColor: C.bd, color: C.tx }]} />
         </Card>
         <View style={{ flexDirection: 'row', gap: 10, marginTop: 18 }}>
           <Btn label="Cancel" variant="red" onPress={() => router.back()} style={{ flex: 1 }} />

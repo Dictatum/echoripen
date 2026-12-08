@@ -3,7 +3,7 @@ import { View, Text, ScrollView, Pressable, StyleSheet } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ChevronLeft, Mic } from 'lucide-react-native';
-import { COLORS } from '@/constants/theme';
+import { COLORS, useTheme } from '@/constants/theme';
 import { useEchoStore } from '@/stores/useEchoStore';
 import { Illustration } from '@/components/Illustration';
 import { Card, Btn, StatPills } from '@/components/UI';
@@ -12,16 +12,17 @@ export default function BatchDetailsScreen() {
   const router = useRouter();
   const { id } = useLocalSearchParams<{ id: string }>();
   const { batches, recs, setBatchStatus } = useEchoStore();
+  const { C } = useTheme();
   const b = batches.find((x) => x.id === id);
   if (!b) return null;
   const list = recs.filter((x) => x.b === b.id);
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: COLORS.bg }}>
+    <SafeAreaView style={{ flex: 1, backgroundColor: C.bg }}>
       <ScrollView contentContainerStyle={styles.body}>
         <View style={styles.hd}>
-          <Pressable onPress={() => router.back()} style={styles.ib}><ChevronLeft size={20} color={COLORS.tx} /></Pressable>
-          <Text style={styles.h1}>{b.name}</Text>
+          <Pressable onPress={() => router.back()} style={[styles.ib, { backgroundColor: C.sf, borderColor: C.bd }]}><ChevronLeft size={20} color={C.tx} /></Pressable>
+          <Text style={[styles.h1, { color: C.tx }]}>{b.name}</Text>
         </View>
         <View style={styles.hero}>
           <View style={{ flex: 1 }}>
@@ -32,7 +33,7 @@ export default function BatchDetailsScreen() {
           <Illustration name="crate" size={96} />
         </View>
         <Card>
-          <Text style={styles.h3}>{list.length}{b.q ? ` of ${b.q}` : ''} assessed</Text>
+          <Text style={[styles.h3, { color: C.tx }]}>{list.length}{b.q ? ` of ${b.q}` : ''} assessed</Text>
           <StatPills recs={list} />
         </Card>
         <View style={{ gap: 10, marginTop: 18 }}>

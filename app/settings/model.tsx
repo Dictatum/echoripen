@@ -3,7 +3,7 @@ import { View, Text, ScrollView, Pressable, StyleSheet } from 'react-native';
 import { useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ChevronLeft } from 'lucide-react-native';
-import { COLORS } from '@/constants/theme';
+import { COLORS, useTheme } from '@/constants/theme';
 import { Illustration } from '@/components/Illustration';
 import { Card } from '@/components/UI';
 
@@ -15,22 +15,23 @@ const SPECS = [
 
 export default function ModelInfoScreen() {
   const router = useRouter();
+  const { C } = useTheme();
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: COLORS.bg }}>
+    <SafeAreaView style={{ flex: 1, backgroundColor: C.bg }}>
       <ScrollView contentContainerStyle={styles.body}>
         <View style={styles.hd}>
-          <Pressable onPress={() => router.back()} style={styles.ib}><ChevronLeft size={20} color={COLORS.tx} /></Pressable>
-          <Text style={styles.h1}>Model Information</Text>
+          <Pressable onPress={() => router.back()} style={[styles.ib, { backgroundColor: C.sf, borderColor: C.bd }]}><ChevronLeft size={20} color={C.tx} /></Pressable>
+          <Text style={[styles.h1, { color: C.tx }]}>Model Information</Text>
         </View>
         <Card style={{ alignItems: 'center', gap: 6 }}>
           <Illustration name="aco" size={140} />
-          <Text style={styles.h3}>ECHORIPEN Acoustic Classifier</Text>
-          <Text style={[styles.mut, { textAlign: 'center' }]}>Runs echoripen_model.tflite on Raspberry Pi 4 over local Wi-Fi.</Text>
+          <Text style={[styles.h3, { color: C.tx }]}>ECHORIPEN Acoustic Classifier</Text>
+          <Text style={[styles.mut, { color: C.tx2, textAlign: 'center' }]}>Runs echoripen_model.tflite on Raspberry Pi 4 over local Wi-Fi.</Text>
         </Card>
         <Card>
-          <Text style={styles.h3}>Technical specifications</Text>
+          <Text style={[styles.h3, { color: C.tx }]}>Technical specifications</Text>
           {SPECS.map(([k, v]) => (
-            <View key={k} style={styles.sp}><Text style={styles.mut}>{k}</Text><Text style={styles.bold}>{v}</Text></View>
+            <View key={k} style={styles.sp}><Text style={[styles.mut, { color: C.tx2 }]}>{k}</Text><Text style={[styles.bold, { color: C.tx }]}>{v}</Text></View>
           ))}
         </Card>
       </ScrollView>

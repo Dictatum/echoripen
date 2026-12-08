@@ -3,7 +3,7 @@ import { View, Text, ScrollView, Pressable, Alert, StyleSheet } from 'react-nati
 import { useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ChevronLeft } from 'lucide-react-native';
-import { COLORS } from '@/constants/theme';
+import { COLORS, useTheme } from '@/constants/theme';
 import { useEchoStore } from '@/stores/useEchoStore';
 import { Illustration } from '@/components/Illustration';
 import { Card, Btn } from '@/components/UI';
@@ -11,19 +11,20 @@ import { Card, Btn } from '@/components/UI';
 export default function DataManagementScreen() {
   const router = useRouter();
   const { recs, batches, removeDemo, clearHistory } = useEchoStore();
+  const { C } = useTheme();
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: COLORS.bg }}>
+    <SafeAreaView style={{ flex: 1, backgroundColor: C.bg }}>
       <ScrollView contentContainerStyle={styles.body}>
         <View style={styles.hd}>
-          <Pressable onPress={() => router.back()} style={styles.ib}><ChevronLeft size={20} color={COLORS.tx} /></Pressable>
-          <Text style={styles.h1}>Data Management</Text>
+          <Pressable onPress={() => router.back()} style={[styles.ib, { backgroundColor: C.sf, borderColor: C.bd }]}><ChevronLeft size={20} color={C.tx} /></Pressable>
+          <Text style={[styles.h1, { color: C.tx }]}>Data Management</Text>
         </View>
         <Card style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
           <Illustration name="bak" size={72} />
           <View style={{ flex: 1 }}>
-            <Text style={styles.h3}>Local Offline Storage</Text>
-            <Text style={styles.mut}>{recs.length} assessments · {batches.length} batches saved on device.</Text>
+            <Text style={[styles.h3, { color: C.tx }]}>Local Offline Storage</Text>
+            <Text style={[styles.mut, { color: C.tx2 }]}>{recs.length} assessments · {batches.length} batches saved on device.</Text>
           </View>
         </Card>
         <View style={{ gap: 10, marginTop: 18 }}>
