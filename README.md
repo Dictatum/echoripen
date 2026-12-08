@@ -216,6 +216,15 @@ Connect your phone to the RPi 4 Wi-Fi hotspot (`192.168.4.1:8000`). When the app
 
 ---
 
+## Project Members
+
+- **Cagadas, Frank G.**
+- **Cuizon, Neo Mars**
+- **Jumalon, Robert Keith**
+- **Oani, Louie Jay T.**
+
+---
+
 <div align="center">
   <img src="assets/19-about.svg" alt="ECHORIPEN" width="140" /><br />
   <sub>ECHORIPEN — Offline-First Acoustic Durian Ripeness Assessment</sub>

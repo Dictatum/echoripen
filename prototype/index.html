@@ -311,6 +311,7 @@ data(){const kb=(new Blob([JSON.stringify(D)]).size/1024).toFixed(1);return hd('
 
 /* S18 About */
 about(){return hd('About')+`<div class="card center" style="padding:24px 16px">${art.about()}<div class=logo style="margin-top:8px;font-size:20px">${art.logo(30)}ECHORIPEN</div><p class=mut style="max-width:300px">Development of an IoT Framework for Acoustic-based Durian (Durio zibethinus) Ripeness Assessment</p></div>
+<div class=card><h3>Project Members</h3>${['Cagadas, Frank G.','Cuizon, Neo Mars','Jumalon, Robert Keith','Oani, Louie Jay T.'].map(m=>`<div class=row style="margin-top:8px"><span style="width:7px;height:7px;border-radius:50%;background:var(--ad);display:inline-block"></span><b>${m}</b></div>`).join('')}</div>
 <div class=card>${[['Version','1.0 HTML Prototype'],['Operation','Offline-first'],['Supported classes','Unripe, Ripe, Overripe'],['Inference status','Demonstration mode']].map(r=>`<div class="row sp" style="margin-top:8px"><span class=mut>${r[0]}</span><b>${r[1]}</b></div>`).join('')}</div>
 <p class=mut style="margin-top:12px">ECHORIPEN uses acoustic signals produced by durian tapping to assess ripeness through a trained classification model.</p>`},
 
