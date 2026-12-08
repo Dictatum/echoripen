@@ -27,6 +27,17 @@
       "expo-sqlite",
       "expo-font",
       "expo-asset"
-    ]
+    ],
+    "extra": {
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      },
+      "eas": {
+        "projectId": "8963ebe4-414d-4618-987e-6db5918b8dc3"
+      }
+    },
+    "owner": "katto"
   }
 }
