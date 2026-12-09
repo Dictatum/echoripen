@@ -1,17 +1,18 @@
-import React from 'react';
-import { View, Text, ScrollView, Pressable, Alert, StyleSheet } from 'react-native';
+import React, { useState } from 'react';
+import { View, Text, ScrollView, Pressable, StyleSheet } from 'react-native';
 import { useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Layers, Mic, LayoutGrid, Download, Settings, Info, LogOut, ChevronRight } from 'lucide-react-native';
 import { COLORS, useTheme } from '@/constants/theme';
 import { useEchoStore } from '@/stores/useEchoStore';
 import { Illustration } from '@/components/Illustration';
-import { Btn } from '@/components/UI';
+import { Btn, LogoutModal } from '@/components/UI';
 
 export default function MoreScreen() {
   const router = useRouter();
   const { recs, batches, setCfg } = useEchoStore();
   const { C } = useTheme();
+  const [logoutOpen, setLogoutOpen] = useState(false);
 
   const row = (route: string, title: string, sub: string, Icon: any) => (
     <Pressable key={route} onPress={() => router.push(route as any)} style={[styles.rc, { backgroundColor: C.sf, borderColor: C.bd }]}>
@@ -24,11 +25,11 @@ export default function MoreScreen() {
     </Pressable>
   );
 
-  const onLogout = () =>
-    Alert.alert('Log out of ECHORIPEN?', 'You will return to the splash screen and onboarding intro.', [
-      { text: 'Cancel', style: 'cancel' },
-      { text: 'Log Out', style: 'destructive', onPress: () => setCfg({ onboarded: false }) },
-    ]);
+  const doLogout = () => {
+    setLogoutOpen(false);
+    setCfg({ onboarded: false });
+    router.replace('/');
+  };
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: C.bg }}>
@@ -55,8 +56,9 @@ export default function MoreScreen() {
         {row('/settings', 'Settings', 'Demo mode and preferences', Settings)}
         {row('/about', 'About ECHORIPEN', 'Research project and version info', Info)}
 
-        <Btn label="Log Out" variant="red" icon={<LogOut size={18} color="#fff" />} onPress={onLogout} style={{ marginTop: 24 }} />
+        <Btn label="Log Out" variant="red" icon={<LogOut size={18} color="#fff" />} onPress={() => setLogoutOpen(true)} style={{ marginTop: 24 }} />
       </ScrollView>
+      <LogoutModal visible={logoutOpen} onCancel={() => setLogoutOpen(false)} onConfirm={doLogout} />
     </SafeAreaView>
   );
 }

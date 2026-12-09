@@ -1,6 +1,7 @@
 import React, { useRef } from 'react';
 import { View, Text, Pressable, Animated, StyleSheet, ActivityIndicator, Modal } from 'react-native';
 import * as Haptics from 'expo-haptics';
+import { LogOut } from 'lucide-react-native';
 import Svg, { Circle } from 'react-native-svg';
 import { COLORS, CLASSES, RipenessClass, classColor, useTheme } from '@/constants/theme';
 import { Assessment } from '@/types';
@@ -138,6 +139,38 @@ export function RpiCheckModal({
   );
 }
 
+export function LogoutModal({
+  visible, onCancel, onConfirm,
+}: {
+  visible: boolean; onCancel: () => void; onConfirm: () => void;
+}) {
+  const { C } = useTheme();
+  return (
+    <Modal visible={visible} transparent animationType="fade" onRequestClose={onCancel}>
+      <Pressable style={styles.modalBg} onPress={onCancel}>
+        <Pressable
+          style={[styles.modalCard, { backgroundColor: C.sf, borderWidth: 1, borderColor: C.bd }]}
+          onPress={(e) => e.stopPropagation()}
+        >
+          <View style={{ alignItems: 'center', gap: 10 }}>
+            <View style={[styles.logoutIconWrap, { backgroundColor: C.red + '1A' }]}>
+              <LogOut size={26} color={C.red} />
+            </View>
+            <Text style={[styles.h3, { color: C.tx, textAlign: 'center' }]}>Log out of ECHORIPEN?</Text>
+            <Text style={[styles.mut, { color: C.tx2, textAlign: 'center' }]}>
+              You will return to the splash screen and onboarding intro.
+            </Text>
+            <View style={{ flexDirection: 'row', gap: 10, width: '100%', marginTop: 8 }}>
+              <Btn label="Cancel" variant="secondary" onPress={onCancel} style={{ flex: 1 }} />
+              <Btn label="Log Out" variant="red" onPress={onConfirm} style={{ flex: 1 }} />
+            </View>
+          </View>
+        </Pressable>
+      </Pressable>
+    </Modal>
+  );
+}
+
 const styles = StyleSheet.create({
   card: { backgroundColor: COLORS.sf, borderWidth: 1, borderColor: COLORS.bd, borderRadius: 22, padding: 16, marginTop: 12 },
   btn: { minHeight: 48, borderRadius: 16, paddingHorizontal: 18, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 },
@@ -151,6 +184,7 @@ const styles = StyleSheet.create({
   pillLbl: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   modalBg: { flex: 1, backgroundColor: 'rgba(0,0,0,0.55)', justifyContent: 'center', alignItems: 'center', padding: 20 },
   modalCard: { width: '100%', maxWidth: 360, backgroundColor: COLORS.sf, borderRadius: 24, padding: 22 },
+  logoutIconWrap: { width: 56, height: 56, borderRadius: 28, alignItems: 'center', justifyContent: 'center', marginBottom: 4 },
   h3: { fontSize: 16, fontWeight: '700', color: COLORS.tx },
   mut: { fontSize: 13, color: COLORS.tx2, fontWeight: '500' },
 });
