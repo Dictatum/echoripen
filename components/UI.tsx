@@ -1,11 +1,11 @@
 import React, { useRef } from 'react';
-import { View, Text, Pressable, Animated, StyleSheet, ActivityIndicator, Modal } from 'react-native';
+import { View, Pressable, Animated, StyleSheet, ActivityIndicator, Modal } from 'react-native';
+import { Text } from '@/components/Typography';
 import * as Haptics from 'expo-haptics';
-import { LogOut } from 'lucide-react-native';
+import { Cpu, LogOut, Wifi, WifiOff } from 'lucide-react-native';
 import Svg, { Circle } from 'react-native-svg';
 import { COLORS, CLASSES, RipenessClass, classColor, useTheme } from '@/constants/theme';
 import { Assessment } from '@/types';
-import { Illustration } from './Illustration';
 
 export function Card({ children, style }: { children: React.ReactNode; style?: any }) {
   const { C } = useTheme();
@@ -113,20 +113,26 @@ export function RpiCheckModal({
     <Modal visible={visible} transparent animationType="fade">
       <View style={styles.modalBg}>
         <View style={[styles.modalCard, { backgroundColor: C.sf, borderWidth: 1, borderColor: C.bd }]}>
-          {checking ? (
-            <View style={{ alignItems: 'center', paddingVertical: 14, gap: 10 }}>
-              <ActivityIndicator size="large" color={C.signal} />
-              <Text style={[styles.h3, { color: C.tx }]}>Checking RPi 4 Wi-Fi…</Text>
-              <Text style={[styles.mut, { color: C.tx2 }]}>Connecting to {host}</Text>
+          <View style={styles.connectionHeader}>
+            <View style={[styles.connectionIcon, { backgroundColor: checking ? C.accent : C.sf2 }]}>
+              {checking ? <Wifi size={24} color="#0A0A0A" /> : <WifiOff size={24} color={C.tx} />}
             </View>
-          ) : (
-            <View style={{ alignItems: 'center', gap: 10 }}>
-              <Illustration name="warn" size={96} />
-              <Text style={[styles.h3, { color: C.tx }]}>RPi 4 Not Connected</Text>
-              <Text style={[styles.mut, { color: C.tx2, textAlign: 'center' }]}>
-                Connect to the Raspberry Pi 4 local Wi-Fi ({host}) before adding a durian.
-              </Text>
-              <Btn label="RPi 4 Wi-Fi Settings" onPress={onSettings} style={{ width: '100%', marginTop: 8 }} />
+            <Text accessibilityRole="header" style={[styles.connectionTitle, { color: C.tx }]}>
+              {checking ? 'Checking Wi-Fi' : 'Device offline'}
+            </Text>
+          </View>
+          <View style={[styles.deviceRow, { backgroundColor: C.sf2 }]}>
+            <Cpu size={20} color={C.tx2} />
+            <View style={{ flex: 1 }}>
+              <Text style={[styles.h3, { color: C.tx }]}>Raspberry Pi 4</Text>
+              <Text selectable style={[styles.mut, { color: C.tx2 }]}>{host}</Text>
+            </View>
+            {checking && <ActivityIndicator size="small" color={C.signal} />}
+          </View>
+          {!checking && (
+            <View style={{ gap: 10, marginTop: 14 }}>
+              <Text style={[styles.mut, { color: C.tx2 }]}>Join the Pi’s Wi-Fi network, then try again.</Text>
+              <Btn label="Wi-Fi Settings" onPress={onSettings} />
               <View style={{ flexDirection: 'row', gap: 10, width: '100%' }}>
                 <Btn label="Cancel" variant="red" onPress={onCancel} style={{ flex: 1 }} />
                 <Btn label="Retry" variant="secondary" onPress={onRetry} style={{ flex: 1 }} />
@@ -184,6 +190,10 @@ const styles = StyleSheet.create({
   pillLbl: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   modalBg: { flex: 1, backgroundColor: 'rgba(0,0,0,0.55)', justifyContent: 'center', alignItems: 'center', padding: 20 },
   modalCard: { width: '100%', maxWidth: 360, backgroundColor: COLORS.sf, borderRadius: 24, padding: 22 },
+  connectionHeader: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  connectionIcon: { width: 46, height: 46, borderRadius: 15, alignItems: 'center', justifyContent: 'center' },
+  connectionTitle: { flexShrink: 1, fontSize: 21, fontWeight: '800' },
+  deviceRow: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, borderRadius: 15, marginTop: 16 },
   logoutIconWrap: { width: 56, height: 56, borderRadius: 28, alignItems: 'center', justifyContent: 'center', marginBottom: 4 },
   h3: { fontSize: 16, fontWeight: '700', color: COLORS.tx },
   mut: { fontSize: 13, color: COLORS.tx2, fontWeight: '500' },

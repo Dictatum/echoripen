@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { View, Text, TextInput, Animated, StyleSheet } from 'react-native';
+import { View, Animated, StyleSheet } from 'react-native';
+import { Text } from '@/components/Typography';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
@@ -8,13 +9,7 @@ import { useEchoStore } from '@/stores/useEchoStore';
 import { COLORS, useTheme } from '@/constants/theme';
 import { Illustration, IllustrationName } from '@/components/Illustration';
 import { Btn } from '@/components/UI';
-
-const T = Text as any;
-T.defaultProps = T.defaultProps || {};
-T.defaultProps.style = [{ fontFamily: 'PlusJakartaSans_500Medium' }, T.defaultProps.style];
-const TI = TextInput as any;
-TI.defaultProps = TI.defaultProps || {};
-TI.defaultProps.style = [{ fontFamily: 'PlusJakartaSans_500Medium' }, TI.defaultProps.style];
+import { useScreenAnimation } from '@/components/useScreenAnimation';
 
 const OB: [IllustrationName, string, string][] = [
   ['aco', 'Listen to the tap', 'Tap a durian in the chamber and let ECHORIPEN hear its ripeness through sound.'],
@@ -23,6 +18,7 @@ const OB: [IllustrationName, string, string][] = [
 ];
 
 export default function RootLayout() {
+  const animation = useScreenAnimation();
   const { hydrated, hydrate, cfg, setCfg } = useEchoStore();
   const { C, isDark } = useTheme();
   const [step, setStep] = useState<'splash' | number | 'done'>('splash');
@@ -52,7 +48,7 @@ export default function RootLayout() {
   return (
     <SafeAreaProvider>
       <StatusBar style={step === 'done' && !isDark ? 'dark' : 'light'} />
-      <Stack screenOptions={{ headerShown: false, animation: 'none', contentStyle: { backgroundColor: C.bg } }} />
+      <Stack screenOptions={{ headerShown: false, animation, contentStyle: { backgroundColor: C.bg } }} />
       {step !== 'done' && (
         <View style={[StyleSheet.absoluteFill, styles.intro]}>
           {step === 'splash' ? (

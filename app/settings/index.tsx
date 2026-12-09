@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { View, Text, ScrollView, Pressable, Switch, StyleSheet } from 'react-native';
+import { View, ScrollView, Pressable, Switch, StyleSheet } from 'react-native';
+import { Text } from '@/components/Typography';
 import { useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ChevronLeft, ChevronRight, LogOut } from 'lucide-react-native';

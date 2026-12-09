@@ -1,6 +1,7 @@
-import React from 'react';
-import { View, Text, ScrollView, Alert, StyleSheet } from 'react-native';
-import { useRouter } from 'expo-router';
+import React, { useState } from 'react';
+import { View, ScrollView, Modal, StyleSheet } from 'react-native';
+import { Text } from '@/components/Typography';
+import { Redirect, useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Check } from 'lucide-react-native';
 import { COLORS, CLASSES, LOCAL_TERM, RECOMMENDATION, classColor, useTheme } from '@/constants/theme';
@@ -12,7 +13,9 @@ export default function ResultScreen() {
   const router = useRouter();
   const { draft, saveAssessment, setDraft } = useEchoStore();
   const { C, isDark } = useTheme();
-  if (!draft || !draft.cls) return null;
+  const [discardOpen, setDiscardOpen] = useState(false);
+  if (!draft) return <Redirect href="/" />;
+  if (!draft.cls) return <Redirect href="/assessment/recording" />;
   const c = classColor(draft.cls, isDark);
 
   const onSave = () => {
@@ -24,11 +27,10 @@ export default function ResultScreen() {
     router.replace(`/assessment/success?id=${draft.id}&ts=${ts}&cls=${draft.cls}`);
   };
 
-  const onDiscard = () =>
-    Alert.alert('Discard this assessment?', 'The unsaved result will not be retained.', [
-      { text: 'Keep Result', style: 'cancel' },
-      { text: 'Discard', style: 'destructive', onPress: () => { setDraft(null); router.replace('/(tabs)'); } },
-    ]);
+  const discard = () => {
+    setDiscardOpen(false);
+    setDraft(null);
+  };
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: C.bg }}>
@@ -58,15 +60,26 @@ export default function ResultScreen() {
 
         <View style={{ gap: 10, marginTop: 18 }}>
           <Btn label="Save Result" icon={<Check size={18} color="#fff" />} onPress={onSave} />
-          <Btn label="Reassess" variant="secondary" onPress={() => { setDraft({ id: draft.id, b: draft.b, att: (draft.att || 1) + 1 }); router.replace('/assessment/recording'); }} />
-          <Btn label="Discard Result" variant="red" onPress={onDiscard} />
+          <Btn label="Reassess" variant="secondary" onPress={() => setDraft({ id: draft.id, b: draft.b, att: (draft.att || 1) + 1 })} />
+          <Btn label="Discard Result" variant="red" onPress={() => setDiscardOpen(true)} />
         </View>
       </ScrollView>
+      <Modal visible={discardOpen} transparent animationType="fade" onRequestClose={() => setDiscardOpen(false)}>
+        <View style={styles.backdrop}>
+          <Card style={{ width: '100%', maxWidth: 360, gap: 12 }}>
+            <Text accessibilityRole="header" style={[styles.h3, { color: C.tx }]}>Discard this assessment?</Text>
+            <Text style={{ color: C.tx2 }}>This will clear your unsaved result.</Text>
+            <Btn label="Keep Result" variant="secondary" onPress={() => setDiscardOpen(false)} />
+            <Btn label="Discard" variant="red" onPress={discard} />
+          </Card>
+        </View>
+      </Modal>
     </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
+  backdrop: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24, backgroundColor: 'rgba(0,0,0,0.55)' },
   body: { padding: 20, paddingBottom: 40 },
   h1: { fontSize: 24, fontWeight: '800', color: COLORS.tx },
   h3: { fontSize: 15, fontWeight: '700', color: COLORS.tx },

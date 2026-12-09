@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { View, Text, Pressable, StyleSheet } from 'react-native';
+import { View, Pressable, StyleSheet } from 'react-native';
+import { Text } from '@/components/Typography';
 import { Tabs, useRouter } from 'expo-router';
 import * as Haptics from 'expo-haptics';
 import { Home, Clock, Plus, Layers, LayoutGrid } from 'lucide-react-native';
@@ -7,6 +8,7 @@ import { COLORS } from '@/constants/theme';
 import { useEchoStore } from '@/stores/useEchoStore';
 import { pingRpi } from '@/services/rpi';
 import { RpiCheckModal } from '@/components/UI';
+import { useScreenAnimation } from '@/components/useScreenAnimation';
 
 const TABS: { name: string; route: string; label: string; Icon: any; center?: boolean }[] = [
   { name: 'index', route: '/(tabs)', label: 'Home', Icon: Home },
@@ -17,6 +19,7 @@ const TABS: { name: string; route: string; label: string; Icon: any; center?: bo
 ];
 
 export default function TabsLayout() {
+  const animation = useScreenAnimation();
   const router = useRouter();
   const { cfg, setCfg } = useEchoStore();
   const [modal, setModal] = useState<'closed' | 'checking' | 'offline'>('closed');
@@ -42,7 +45,7 @@ export default function TabsLayout() {
   return (
     <>
       <Tabs
-        screenOptions={{ headerShown: false }}
+        screenOptions={{ headerShown: false, animation }}
         tabBar={({ state }) => (
           <View style={styles.wrap}>
             <View style={styles.bar}>

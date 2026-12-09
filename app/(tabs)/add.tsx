@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { View, Text, ScrollView, Pressable, StyleSheet } from 'react-native';
+import { View, ScrollView, Pressable, StyleSheet } from 'react-native';
+import { Text } from '@/components/Typography';
 import { useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Mic, Upload } from 'lucide-react-native';
@@ -65,17 +66,11 @@ export default function AddDurianScreen() {
           </View>
         </Card>
 
-        <View style={{ flexDirection: 'row', gap: 10, marginTop: 18 }}>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10, marginTop: 18 }}>
           <Btn label="Cancel" variant="red" onPress={() => router.replace('/(tabs)')} style={{ flex: 1 }} />
-          <Btn label="Start Recording" icon={<Mic size={18} color="#fff" />} onPress={start} style={{ flex: 1.5 }} />
+          <Btn label="Upload Sound" variant="outline" icon={<Upload size={17} color={C.tx} />} onPress={uploadSound} style={{ flex: 1.5, minWidth: 185 }} />
         </View>
-        <Btn
-          label="Upload Sound (Test)"
-          variant="outline"
-          icon={<Upload size={17} color={C.tx} />}
-          onPress={uploadSound}
-          style={{ marginTop: 10 }}
-        />
+        <Btn label="Start Recording" icon={<Mic size={18} color={C.onPrimary} />} onPress={start} style={{ marginTop: 10 }} />
       </ScrollView>
     </SafeAreaView>
   );

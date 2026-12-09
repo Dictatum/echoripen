@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { View, Text, StyleSheet } from 'react-native';
+import { ScrollView, View, StyleSheet } from 'react-native';
+import { Text } from '@/components/Typography';
 import { useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { COLORS, useTheme } from '@/constants/theme';
@@ -48,18 +49,20 @@ export default function ProcessingScreen() {
   }
 
   return (
-    <SafeAreaView style={[styles.root, { backgroundColor: C.bg }]}>
-      <Illustration name="proc" size={160} />
-      <Text style={[styles.h2, { color: C.tx }]}>Analyzing on RPi 4</Text>
-      <Text style={[styles.mut, { color: C.tx2 }]}>{cfg.demoMode ? 'Demo Simulation Mode' : `RPi 4 TFLite (${cfg.rpiHost})`}</Text>
-      <View style={styles.list}>
-        {STAGES.map((s, i) => (
-          <View key={s} style={styles.row}>
-            <View style={[styles.dot, { backgroundColor: i <= stage ? C.signal : C.bd }]} />
-            <Text style={[styles.txt, { color: i <= stage ? C.tx : C.tx2 }, i <= stage && { fontWeight: '700' }]}>{s}</Text>
-          </View>
-        ))}
-      </View>
+    <SafeAreaView style={{ flex: 1, backgroundColor: C.bg }}>
+      <ScrollView contentContainerStyle={styles.processing} showsVerticalScrollIndicator={false}>
+        <Illustration name="proc" size={184} />
+        <Text accessibilityRole="header" style={[styles.title, { color: C.tx }]}>Analyzing on RPi 4</Text>
+        <Text style={[styles.mode, { color: C.tx2 }]}>{cfg.demoMode ? 'Demo Simulation Mode' : `RPi 4 TFLite (${cfg.rpiHost})`}</Text>
+        <View style={styles.list}>
+          {STAGES.map((s, i) => (
+            <View key={s} style={styles.row}>
+              <View style={[styles.dot, { backgroundColor: i <= stage ? C.signal : C.bd }]} />
+              <Text style={[styles.txt, { color: i <= stage ? C.tx : C.tx2 }, i <= stage && { fontWeight: '700' }]}>{s}</Text>
+            </View>
+          ))}
+        </View>
+      </ScrollView>
     </SafeAreaView>
   );
 }
@@ -68,8 +71,11 @@ const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: COLORS.bg, alignItems: 'center', justifyContent: 'center', padding: 24, gap: 10 },
   h2: { fontSize: 20, fontWeight: '800', color: COLORS.tx },
   mut: { fontSize: 13, color: COLORS.tx2 },
-  list: { width: '100%', maxWidth: 280, gap: 10, marginTop: 14 },
-  row: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  dot: { width: 8, height: 8, borderRadius: 9, backgroundColor: COLORS.bd },
-  txt: { fontSize: 13, color: COLORS.tx2, fontWeight: '500' },
+  processing: { flexGrow: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 24, paddingTop: 28, paddingBottom: 64 },
+  title: { marginTop: 10, fontSize: 22, lineHeight: 30, fontWeight: '800', textAlign: 'center' },
+  mode: { marginTop: 5, fontSize: 14, lineHeight: 21, textAlign: 'center' },
+  list: { width: '100%', maxWidth: 310, gap: 9, marginTop: 24 },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 11 },
+  dot: { width: 9, height: 9, borderRadius: 5 },
+  txt: { flexShrink: 1, fontSize: 14, lineHeight: 20, fontWeight: '500' },
 });
