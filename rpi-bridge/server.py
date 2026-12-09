@@ -43,20 +43,19 @@ lock = threading.Lock()
 
 def run_tflite(audio: np.ndarray):
     mfcc = librosa.feature.mfcc(y=audio, sr=SR, n_mfcc=40, n_fft=2048, hop_length=512)
-    if mfcc.shape[1] < 128:
-        mfcc = np.pad(mfcc, ((0, 0), (0, 128 - mfcc.shape[1])), mode="constant")
-    else:
-        mfcc = mfcc[:, :128]
+    old_pos = np.linspace(0, 1, mfcc.shape[1])
+    new_pos = np.linspace(0, 1, 128)
+    features = np.stack([np.interp(new_pos, old_pos, row) for row in mfcc]).astype(np.float32)
     norm_path = DEPLOY_DIR / "mfcc_normalization.npz"
     if norm_path.exists():
         npz = np.load(norm_path)
-        mean = np.squeeze(npz["mean"] if "mean" in npz else npz[npz.files[0]])
-        std = np.squeeze(npz["std"] if "std" in npz else npz[npz.files[1]])
-        mfcc = (mfcc - mean) / (std + 1e-8)
+        mean = float(npz["mean"].reshape(-1)[0])
+        std = max(float(npz["std"].reshape(-1)[0]), 1e-6)
+        features = (features - mean) / std
     interp = tflite.Interpreter(model_path=str(DEPLOY_DIR / "echoripen_model.tflite"))
     interp.allocate_tensors()
     in_det = interp.get_input_details()[0]
-    inp = mfcc.astype(np.float32).reshape(tuple(in_det["shape"]))
+    inp = features[np.newaxis, ..., np.newaxis].astype(np.float32)
     interp.set_tensor(in_det["index"], inp)
     interp.invoke()
     out = interp.get_tensor(interp.get_output_details()[0]["index"])[0]
