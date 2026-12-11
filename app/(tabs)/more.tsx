@@ -48,6 +48,7 @@ export default function MoreScreen() {
         </View>
 
         <Text style={styles.lbl}>TOOLS & ANALYTICS</Text>
+        {row('/diagnostics', 'Diagnostics & Hardware Test', 'RPi 4 connection, components, self-test', Mic)}
         {row('/reports', 'Reports', 'Summaries, charts, and CSV export', Layers)}
         {row('/settings/audio', 'RPi 4 & Box Mic', 'Wi-Fi host and live level monitor', Mic)}
         {row('/settings/model', 'Model Information', 'TFLite MFCC-CNN specifications', LayoutGrid)}

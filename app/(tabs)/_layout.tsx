@@ -6,7 +6,7 @@ import * as Haptics from 'expo-haptics';
 import { Home, Clock, Plus, Layers, LayoutGrid } from 'lucide-react-native';
 import { COLORS } from '@/constants/theme';
 import { useEchoStore } from '@/stores/useEchoStore';
-import { pingRpi } from '@/services/rpi';
+import { checkRpiHealth } from '@/services/rpi';
 import { RpiCheckModal } from '@/components/UI';
 import { useScreenAnimation } from '@/components/useScreenAnimation';
 
@@ -21,24 +21,21 @@ const TABS: { name: string; route: string; label: string; Icon: any; center?: bo
 export default function TabsLayout() {
   const animation = useScreenAnimation();
   const router = useRouter();
-  const { cfg, setCfg } = useEchoStore();
+  const { cfg, setHealth } = useEchoStore();
   const [modal, setModal] = useState<'closed' | 'checking' | 'offline'>('closed');
 
   const checkAndOpenAdd = async () => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium).catch(() => {});
+    if (cfg.mode === 'simulation') { router.navigate('/(tabs)/add'); return; }
     setModal('checking');
-    const realOk = await pingRpi(cfg.rpiHost);
-    if (realOk) {
-      setCfg({ rpiConnected: true, demoMode: false });
+    const res = await checkRpiHealth(cfg.rpiHost, 2500);
+    if (res.ok && res.data) {
+      setHealth(res.data, null);
       setModal('closed');
       router.navigate('/(tabs)/add');
       return;
     }
-    if (cfg.demoMode && cfg.rpiConnected) {
-      setModal('closed');
-      router.navigate('/(tabs)/add');
-      return;
-    }
+    setHealth(null, res.error || 'Unreachable');
     setModal('offline');
   };
 
@@ -88,7 +85,7 @@ export default function TabsLayout() {
         host={cfg.rpiHost}
         onCancel={() => setModal('closed')}
         onRetry={checkAndOpenAdd}
-        onSettings={() => { setModal('closed'); router.push('/settings/audio'); }}
+        onSettings={() => { setModal('closed'); router.push('/diagnostics'); }}
       />
     </>
   );

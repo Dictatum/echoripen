@@ -49,14 +49,21 @@ export default function SettingsScreen() {
           </View>
         </Card>
 
-        <Card style={styles.sp}>
-          <View style={{ flex: 1, paddingRight: 12 }}>
-            <Text style={[styles.h3, { color: C.tx }]}>Demo Mode</Text>
-            <Text style={[styles.mut, { color: C.tx2 }]}>Auto-disables when connected to real RPi 4</Text>
+        <Card>
+          <Text style={[styles.h3, { color: C.tx }]}>Operating Mode</Text>
+          <Text style={[styles.mut, { color: C.tx2, marginTop: 2 }]}>
+            Production uses real RPi 4 hardware; Simulation excludes results from production stats.
+          </Text>
+          <View style={[styles.seg, { backgroundColor: C.sf2, marginTop: 10 }]}>
+            {([['production', 'Production'], ['hardware_test', 'HW Test'], ['simulation', 'Simulation']] as const).map(([k, lbl]) => (
+              <Pressable key={k} onPress={() => setCfg({ mode: k })} style={[styles.segBtn, { flex: 1, alignItems: 'center' }, cfg.mode === k && { backgroundColor: C.primary }]}>
+                <Text style={[styles.segTxt, { color: cfg.mode === k ? C.onPrimary : C.tx2 }]}>{lbl}</Text>
+              </Pressable>
+            ))}
           </View>
-          <Switch value={cfg.demoMode} onValueChange={(v) => setCfg({ demoMode: v })} trackColor={{ true: C.signal }} />
         </Card>
 
+        {row('/diagnostics', 'Diagnostics & Self-Test', cfg.rpiConnected ? (cfg.hardwareReady ? 'Ready' : 'Degraded') : 'Offline')}
         {row('/settings/audio', 'RPi 4 Wi-Fi & Box Mic', cfg.rpiConnected ? 'Connected' : 'Offline')}
         {row('/settings/model', 'Model Information', 'RPi 4')}
         {row('/settings/data', 'Data Management', `${recs.length} recs`)}

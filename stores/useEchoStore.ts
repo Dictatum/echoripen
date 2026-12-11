@@ -1,9 +1,10 @@
 import { create } from 'zustand';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { CLASSES, RipenessClass } from '@/constants/theme';
-import { AppConfig, Assessment, Batch } from '@/types';
+import { AppConfig, Assessment, Batch, OperatingMode, RpiHealthResponse } from '@/types';
 
-const STORAGE_KEY = 'echoripen.native.v1';
+const STORAGE_KEY = 'echoripen.native.v2';
+export const DEFAULT_RPI_HOST = '192.168.4.1:8000';
 
 const scs = (c: RipenessClass, k: number): Record<RipenessClass, number> => {
   const o = CLASSES.filter((x) => x !== c);
@@ -25,7 +26,7 @@ const createSeed = () => {
   ];
   const recs: Assessment[] = rows.map((r, i) => ({
     id: `DUR-${1001 + i}`, ts: n - r[2] * 864e5 - i * 36e5, cls: r[0], conf: r[1],
-    sc: scs(r[0], r[1]), b: r[3], dur: 4800, proc: 1950, att: 1, demo: true, sim: true,
+    sc: scs(r[0], r[1]), b: r[3], dur: 4800, proc: 1950, att: 1, mode: 'simulation', demo: true, sim: true,
   }));
   return { seq: 1010, batches, recs };
 };
@@ -36,10 +37,14 @@ interface EchoState {
   recs: Assessment[];
   batches: Batch[];
   cfg: AppConfig;
+  health: RpiHealthResponse | null;
   draft: Partial<Assessment> | null;
   hydrate: () => Promise<void>;
   persist: () => Promise<void>;
   setCfg: (patch: Partial<AppConfig>) => void;
+  setMode: (mode: OperatingMode) => void;
+  setHealth: (h: RpiHealthResponse | null, error?: string | null) => void;
+  rememberHost: (host: string) => void;
   setDraft: (d: Partial<Assessment> | null) => void;
   nextDurianId: () => string;
   saveAssessment: (a: Assessment) => void;
@@ -58,7 +63,20 @@ export const useEchoStore = create<EchoState>((set, get) => ({
   seq: seed.seq,
   recs: seed.recs,
   batches: seed.batches,
-  cfg: { theme: 'light', rpiHost: '192.168.4.1:8000', rpiConnected: true, demoMode: true, lastBackup: null, onboarded: false },
+  cfg: {
+    theme: 'light',
+    mode: 'production',
+    rpiHost: DEFAULT_RPI_HOST,
+    savedHosts: [DEFAULT_RPI_HOST],
+    rpiConnected: false,
+    hardwareReady: false,
+    lastHeartbeat: null,
+    lastError: null,
+    demoMode: false,
+    lastBackup: null,
+    onboarded: false,
+  },
+  health: null,
   draft: null,
 
   hydrate: async () => {
@@ -66,7 +84,11 @@ export const useEchoStore = create<EchoState>((set, get) => ({
       const raw = await AsyncStorage.getItem(STORAGE_KEY);
       if (raw) {
         const parsed = JSON.parse(raw);
-        set({ ...parsed, hydrated: true });
+        set((s) => ({
+          ...parsed,
+          cfg: { ...s.cfg, ...(parsed.cfg || {}), rpiConnected: false, hardwareReady: false },
+          hydrated: true,
+        }));
         return;
       }
     } catch {}
@@ -79,7 +101,42 @@ export const useEchoStore = create<EchoState>((set, get) => ({
   },
 
   setCfg: (patch) => {
-    set((s) => ({ cfg: { ...s.cfg, ...patch } }));
+    set((s) => {
+      const next = { ...s.cfg, ...patch };
+      if (patch.mode) next.demoMode = patch.mode === 'simulation';
+      if (patch.demoMode !== undefined && !patch.mode) {
+        next.mode = patch.demoMode ? 'simulation' : 'production';
+      }
+      return { cfg: next };
+    });
+    get().persist();
+  },
+
+  setMode: (mode) => get().setCfg({ mode, demoMode: mode === 'simulation' }),
+
+  setHealth: (health, error = null) => {
+    set((s) => ({
+      health,
+      cfg: {
+        ...s.cfg,
+        rpiConnected: Boolean(health),
+        hardwareReady: Boolean(health?.hardware_ready),
+        lastHeartbeat: health ? Date.now() : s.cfg.lastHeartbeat,
+        lastError: error,
+      },
+    }));
+  },
+
+  rememberHost: (host) => {
+    const clean = host.trim().replace(/^https?:\/\//, '').replace(/\/+$/, '');
+    if (!clean) return;
+    set((s) => ({
+      cfg: {
+        ...s.cfg,
+        rpiHost: clean,
+        savedHosts: [clean, ...s.cfg.savedHosts.filter((h) => h !== clean)].slice(0, 5),
+      },
+    }));
     get().persist();
   },
 
@@ -134,7 +191,7 @@ export const useEchoStore = create<EchoState>((set, get) => ({
   },
 
   removeDemo: () => {
-    set((s) => ({ recs: s.recs.filter((r) => !r.demo), batches: s.batches.filter((b) => !b.demo) }));
+    set((s) => ({ recs: s.recs.filter((r) => !r.demo && !r.sim), batches: s.batches.filter((b) => !b.demo) }));
     get().persist();
   },
 

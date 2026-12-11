@@ -1,10 +1,8 @@
 import React, { useState } from 'react';
-import { View, ScrollView, Pressable, StyleSheet } from 'react-native';
-import { Text } from '@/components/Typography';
+import { View, Text, ScrollView, Pressable, StyleSheet } from 'react-native';
 import { useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Mic, Upload } from 'lucide-react-native';
-import * as DocumentPicker from 'expo-document-picker';
+import { Play } from 'lucide-react-native';
 import { COLORS, useTheme } from '@/constants/theme';
 import { useEchoStore } from '@/stores/useEchoStore';
 import { Illustration } from '@/components/Illustration';
@@ -16,18 +14,11 @@ export default function AddDurianScreen() {
   const { C } = useTheme();
   const [batchId, setBatchId] = useState('');
   const activeBatches = batches.filter((b) => b.st === 'active');
+  const canStart = cfg.mode === 'simulation' || (cfg.rpiConnected && cfg.hardwareReady);
 
-  const start = () => {
+  const startAssessment = () => {
     const id = nextDurianId();
-    setDraft({ id, b: batchId, att: 1 });
-    router.push('/assessment/recording');
-  };
-
-  const uploadSound = async () => {
-    const res = await DocumentPicker.getDocumentAsync({ type: 'audio/*', copyToCacheDirectory: true });
-    if (res.canceled || !res.assets?.[0]) return;
-    const id = nextDurianId();
-    setDraft({ id, b: batchId, att: 1, audioUri: res.assets[0].uri });
+    setDraft({ id, b: batchId, att: 1, mode: cfg.mode });
     router.push('/assessment/processing');
   };
 
@@ -43,7 +34,7 @@ export default function AddDurianScreen() {
               <Text style={[styles.mut, { color: C.tx2 }]}>Durian ID (Auto-generated)</Text>
               <Text style={[styles.h2, { color: C.tx }]}>DUR-{seq + 1}</Text>
             </View>
-            <Badge label="Ready" />
+            <Badge label={cfg.mode.toUpperCase()} />
           </View>
           <Text style={[styles.lbl, { color: C.tx }]}>Batch (optional)</Text>
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
@@ -61,16 +52,30 @@ export default function AddDurianScreen() {
         <Card style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
           <Illustration name="perm" size={48} />
           <View style={{ flex: 1 }}>
-            <Text style={[styles.h3, { color: C.tx }]}>{cfg.rpiConnected ? 'RPi 4 Box Mic Ready' : 'RPi 4 Disconnected'}</Text>
-            <Text style={[styles.mut, { color: C.tx2 }]}>Connected to {cfg.rpiHost} · Live audio monitor enabled.</Text>
+            <Text style={[styles.h3, { color: C.tx }]}>
+              {cfg.mode === 'simulation'
+                ? 'Simulation Mode Ready'
+                : cfg.rpiConnected && cfg.hardwareReady
+                ? 'RPi 4 Hardware Ready'
+                : cfg.rpiConnected
+                ? 'RPi 4 Connected — Hardware Not Ready'
+                : 'RPi 4 Offline'}
+            </Text>
+            <Text style={[styles.mut, { color: C.tx2 }]}>
+              {cfg.mode === 'simulation'
+                ? 'Deterministic fixture mode (excluded from production stats).'
+                : 'Place durian in chamber. RPi 4 runs capture, tapping, MFCC, and TFLite automatically.'}
+            </Text>
           </View>
         </Card>
 
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10, marginTop: 18 }}>
+        <View style={{ flexDirection: 'row', gap: 10, marginTop: 18 }}>
           <Btn label="Cancel" variant="red" onPress={() => router.replace('/(tabs)')} style={{ flex: 1 }} />
-          <Btn label="Upload Sound" variant="outline" icon={<Upload size={17} color={C.tx} />} onPress={uploadSound} style={{ flex: 1.5, minWidth: 185 }} />
+          <Btn label="Start Assessment" icon={<Play size={17} color={C.onPrimary} />} onPress={startAssessment} disabled={!canStart} style={{ flex: 1.5 }} />
         </View>
-        <Btn label="Start Recording" icon={<Mic size={18} color={C.onPrimary} />} onPress={start} style={{ marginTop: 10 }} />
+        {!canStart && (
+          <Btn label="Open Diagnostics" variant="outline" onPress={() => router.push('/diagnostics')} style={{ marginTop: 10 }} />
+        )}
       </ScrollView>
     </SafeAreaView>
   );
@@ -86,6 +91,5 @@ const styles = StyleSheet.create({
   sp: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   illBg: { width: 176, height: 176, borderRadius: 88, backgroundColor: COLORS.sf2, borderWidth: 1, borderColor: COLORS.bd, alignItems: 'center', justifyContent: 'center', alignSelf: 'center', marginVertical: 14 },
   chip: { height: 38, paddingHorizontal: 14, borderRadius: 99, borderWidth: 1, borderColor: COLORS.bd, backgroundColor: COLORS.sf, justifyContent: 'center' },
-  chipOn: { backgroundColor: COLORS.primary, borderColor: COLORS.primary },
   chipTxt: { fontSize: 13, fontWeight: '700', color: COLORS.tx },
 });

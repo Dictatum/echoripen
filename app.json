@@ -9,7 +9,13 @@
     "userInterfaceStyle": "light",
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.echoripen.app"
+      "bundleIdentifier": "com.echoripen.app",
+      "infoPlist": {
+        "NSLocalNetworkUsageDescription": "ECHORIPEN connects to the Raspberry Pi 4 over local Wi-Fi for acoustic durian ripeness assessment.",
+        "NSAppTransportSecurity": {
+          "NSAllowsLocalNetworking": true
+        }
+      }
     },
     "android": {
       "package": "com.echoripen.app",

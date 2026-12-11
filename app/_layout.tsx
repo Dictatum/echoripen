@@ -7,6 +7,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { useFonts, PlusJakartaSans_400Regular, PlusJakartaSans_500Medium, PlusJakartaSans_600SemiBold, PlusJakartaSans_700Bold, PlusJakartaSans_800ExtraBold } from '@expo-google-fonts/plus-jakarta-sans';
 import { useEchoStore } from '@/stores/useEchoStore';
 import { COLORS, useTheme } from '@/constants/theme';
+import { checkRpiHealth, discoverRpi } from '@/services/rpi';
 import { Illustration, IllustrationName } from '@/components/Illustration';
 import { Btn } from '@/components/UI';
 import { useScreenAnimation } from '@/components/useScreenAnimation';
@@ -29,6 +30,30 @@ export default function RootLayout() {
   });
 
   useEffect(() => { hydrate(); }, []);
+  useEffect(() => {
+    if (!hydrated) return;
+    let mounted = true;
+    const poll = async () => {
+      const { cfg: cur, setHealth, rememberHost } = useEchoStore.getState();
+      const res = await checkRpiHealth(cur.rpiHost, 2000);
+      if (!mounted) return;
+      if (res.ok && res.data) {
+        setHealth(res.data, null);
+        return;
+      }
+      const found = await discoverRpi(cur.savedHosts);
+      if (!mounted) return;
+      if (found) {
+        rememberHost(found.host);
+        setHealth(found.health, null);
+      } else {
+        setHealth(null, res.error || 'Raspberry Pi 4 unreachable');
+      }
+    };
+    poll();
+    const iv = setInterval(poll, 10000);
+    return () => { mounted = false; clearInterval(iv); };
+  }, [hydrated]);
   useEffect(() => {
     if (!hydrated || !fontsLoaded) return;
     if (!cfg.onboarded && step === 'done') setStep('splash');

@@ -6,26 +6,28 @@ import { Settings, Mic, ChevronRight } from 'lucide-react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { COLORS, useTheme } from '@/constants/theme';
 import { useEchoStore } from '@/stores/useEchoStore';
-import { pingRpi } from '@/services/rpi';
+import { checkRpiHealth } from '@/services/rpi';
 import { Illustration } from '@/components/Illustration';
 import { Card, Btn, Badge, StatPills, RpiCheckModal } from '@/components/UI';
 
 export default function DashboardScreen() {
   const router = useRouter();
-  const { recs, batches, cfg, setCfg } = useEchoStore();
+  const { recs, batches, cfg, setHealth } = useEchoStore();
   const { C } = useTheme();
   const [modal, setModal] = useState<'closed' | 'checking' | 'offline'>('closed');
 
+  const statsRecs = cfg.mode === 'production' ? recs.filter((r) => !r.sim && !r.demo) : recs;
   const today = new Date().toDateString();
-  const todayCount = recs.filter((x) => new Date(x.ts).toDateString() === today).length;
+  const todayCount = statsRecs.filter((x) => new Date(x.ts).toDateString() === today).length;
   const activeBatch = batches.find((b) => b.st === 'active');
-  const abRecs = activeBatch ? recs.filter((x) => x.b === activeBatch.id) : [];
+  const abRecs = activeBatch ? statsRecs.filter((x) => x.b === activeBatch.id) : [];
 
   const openAdd = async () => {
+    if (cfg.mode === 'simulation') { router.push('/(tabs)/add'); return; }
     setModal('checking');
-    const realOk = await pingRpi(cfg.rpiHost);
-    if (realOk) { setCfg({ rpiConnected: true, demoMode: false }); setModal('closed'); router.push('/(tabs)/add'); return; }
-    if (cfg.demoMode && cfg.rpiConnected) { setModal('closed'); router.push('/(tabs)/add'); return; }
+    const res = await checkRpiHealth(cfg.rpiHost, 2500);
+    if (res.ok && res.data) { setHealth(res.data, null); setModal('closed'); router.push('/(tabs)/add'); return; }
+    setHealth(null, res.error || 'Unreachable');
     setModal('offline');
   };
 
@@ -38,10 +40,10 @@ export default function DashboardScreen() {
             <Text style={[styles.logoTxt, { color: C.tx }]}>ECHORIPEN</Text>
           </View>
           <View style={styles.row}>
-            <Pressable onPress={() => router.push('/settings/audio')} style={styles.wifiPill}>
-              <View style={[styles.dot, { backgroundColor: cfg.rpiConnected ? COLORS.accent : '#EF4444' }]} />
-              <Text style={[styles.wifiTxt, !cfg.rpiConnected && { color: '#FCA5A5' }]}>
-                {cfg.rpiConnected ? 'RPi 4 Wi-Fi' : 'RPi 4 Offline'}
+            <Pressable onPress={() => router.push('/diagnostics')} style={styles.wifiPill}>
+              <View style={[styles.dot, { backgroundColor: cfg.mode === 'simulation' ? COLORS.accent : cfg.rpiConnected && cfg.hardwareReady ? COLORS.accent : cfg.rpiConnected ? '#F59E0B' : '#EF4444' }]} />
+              <Text style={[styles.wifiTxt, !cfg.rpiConnected && cfg.mode !== 'simulation' && { color: '#FCA5A5' }]}>
+                {cfg.mode === 'simulation' ? 'Simulation' : cfg.rpiConnected ? (cfg.hardwareReady ? 'RPi 4 Ready' : 'RPi 4 Degraded') : 'RPi 4 Offline'}
               </Text>
             </Pressable>
             <Pressable onPress={() => router.push('/settings')} style={[styles.ib, { backgroundColor: C.sf, borderColor: C.bd }]}>
@@ -62,14 +64,14 @@ export default function DashboardScreen() {
         <Card>
           <View style={styles.top}>
             <View>
-              <Text style={[styles.big, { color: C.tx }]}>{recs.length}</Text>
-              <Text style={[styles.mut, { color: C.tx2 }]}>Total saved assessments</Text>
+              <Text style={[styles.big, { color: C.tx }]}>{statsRecs.length}</Text>
+              <Text style={[styles.mut, { color: C.tx2 }]}>{cfg.mode === 'production' ? 'Production assessments' : 'Total saved assessments'}</Text>
             </View>
             <View style={[styles.wifiPill, { backgroundColor: COLORS.accent, borderWidth: 0 }]}>
               <Text style={[styles.wifiTxt, { color: '#0A0A0A' }]}>{todayCount} today</Text>
             </View>
           </View>
-          <StatPills recs={recs} />
+          <StatPills recs={statsRecs} />
         </Card>
 
         <Text style={[styles.sec, { color: C.tx }]}>Active batch</Text>
