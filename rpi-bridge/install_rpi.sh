@@ -7,19 +7,25 @@ APP_DIR="$(cd "$(dirname "$0")" && pwd)"
 VENV_DIR="$APP_DIR/.venv"
 SERVICE_NAME="echoripen-bridge.service"
 
-echo "[1/4] Creating Python virtual environment..."
+echo "[1/4] Installing system audio library & Python virtual environment..."
+sudo apt-get update -y && sudo apt-get install -y libportaudio2
 python3 -m venv "$VENV_DIR"
 "$VENV_DIR/bin/pip" install --upgrade pip
-"$VENV_DIR/bin/pip" install fastapi uvicorn sounddevice librosa numpy scipy tflite-runtime
+"$VENV_DIR/bin/pip" install fastapi uvicorn sounddevice librosa numpy scipy
+"$VENV_DIR/bin/pip" install ai-edge-litert || "$VENV_DIR/bin/pip" install tflite-runtime
 
-echo "[2/4] Validating model artifacts in $APP_DIR/deployment/..."
+echo "[2/4] Validating model artifacts..."
+DEPLOY_DIR="$APP_DIR/deployment"
+if [ ! -d "$DEPLOY_DIR" ] && [ -d "$APP_DIR/../deployment" ]; then
+  DEPLOY_DIR="$(cd "$APP_DIR/../deployment" && pwd)"
+fi
 for f in echoripen_model.tflite mfcc_normalization.npz labels.json; do
-  if [ ! -f "$APP_DIR/deployment/$f" ]; then
-    echo "ERROR: Missing $APP_DIR/deployment/$f"
-    echo "Copy deployment/ from https://github.com/Dictatum/pi-lcd first."
+  if [ ! -f "$DEPLOY_DIR/$f" ]; then
+    echo "ERROR: Missing $DEPLOY_DIR/$f"
     exit 1
   fi
 done
+echo "Found model artifacts in $DEPLOY_DIR"
 
 echo "[3/4] Running safe non-mechanical self-test..."
 "$VENV_DIR/bin/python" "$APP_DIR/hardware_test.py" --status
