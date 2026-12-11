@@ -59,9 +59,9 @@ export default function ResultScreen() {
         </Card>
 
         <View style={{ gap: 10, marginTop: 18 }}>
-          <Btn label="Save Result" icon={<Check size={18} color="#fff" />} onPress={onSave} />
           <Btn label="Reassess" variant="secondary" onPress={() => setDraft({ id: draft.id, b: draft.b, att: (draft.att || 1) + 1 })} />
           <Btn label="Discard Result" variant="red" onPress={() => setDiscardOpen(true)} />
+          <Btn label="Save Result" icon={<Check size={18} color="#fff" />} onPress={onSave} />
         </View>
       </ScrollView>
       <Modal visible={discardOpen} transparent animationType="fade" onRequestClose={() => setDiscardOpen(false)}>
