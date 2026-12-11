@@ -1,8 +1,13 @@
 import { RipenessClass } from '@/constants/theme';
 import { OperatingMode, RpiHealthResponse } from '@/types';
 
-export const DEFAULT_HOTSPOT_HOST = '192.168.4.1:8000';
-const DISCOVERY_CANDIDATES = [DEFAULT_HOTSPOT_HOST, 'echoripen.local:8000', 'raspberrypi.local:8000'];
+export const DEFAULT_HOTSPOT_HOST = '10.42.0.1:8000';
+const DISCOVERY_CANDIDATES = [
+  '10.42.0.1:8000',
+  '192.168.4.1:8000',
+  'echoripen.local:8000',
+  'raspberrypi.local:8000',
+];
 
 export interface RpiResult {
   cls: RipenessClass;
@@ -22,7 +27,9 @@ export interface ApiReply<T> {
 }
 
 function normalizeHost(host: string): string {
-  return host.trim().replace(/^https?:\/\//, '').replace(/\/+$/, '');
+  const cleaned = host.trim().replace(/^https?:\/\//, '').replace(/\/+$/, '');
+  if (!cleaned) return '';
+  return cleaned.includes(':') ? cleaned : `${cleaned}:8000`;
 }
 
 async function fetchJson<T>(url: string, init: RequestInit = {}, timeoutMs = 2500): Promise<ApiReply<T>> {

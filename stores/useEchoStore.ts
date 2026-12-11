@@ -4,7 +4,7 @@ import { CLASSES, RipenessClass } from '@/constants/theme';
 import { AppConfig, Assessment, Batch, OperatingMode, RpiHealthResponse } from '@/types';
 
 const STORAGE_KEY = 'echoripen.native.v2';
-export const DEFAULT_RPI_HOST = '192.168.4.1:8000';
+export const DEFAULT_RPI_HOST = '10.42.0.1:8000';
 
 const scs = (c: RipenessClass, k: number): Record<RipenessClass, number> => {
   const o = CLASSES.filter((x) => x !== c);

@@ -37,7 +37,8 @@
       "expo-router",
       "expo-sqlite",
       "expo-font",
-      "expo-asset"
+      "expo-asset",
+      "./plugins/withCleartextTraffic"
     ],
     "extra": {
       "router": {
