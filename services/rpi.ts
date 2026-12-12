@@ -156,8 +156,9 @@ export async function configureRpiStepper(
   host: string,
   stepPin: number,
   directionPin: number,
-  testSteps = 20,
-  mountedAndSafe = true
+  testSteps = 40,
+  mountedAndSafe = true,
+  stepDelayUs = 900
 ): Promise<ApiReply<any>> {
   return fetchJson(
     `http://${normalizeHost(host)}/hardware/stepper/config`,
@@ -169,6 +170,7 @@ export async function configureRpiStepper(
         direction_pin: directionPin,
         test_steps: testSteps,
         mounted_and_safe: mountedAndSafe,
+        step_delay_us: stepDelayUs,
       }),
     },
     3000

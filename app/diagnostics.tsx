@@ -18,7 +18,8 @@ export default function DiagnosticsScreen() {
   const [confirmStepper, setConfirmStepper] = useState(false);
   const [stepPin, setStepPin] = useState('17');
   const [dirPin, setDirPin] = useState('27');
-  const [jogSteps, setJogSteps] = useState('20');
+  const [jogSteps, setJogSteps] = useState('40');
+  const [stepDelayUs, setStepDelayUs] = useState(900);
   const [log, setLog] = useState<string>('');
 
   const retry = async () => {
@@ -64,12 +65,12 @@ export default function DiagnosticsScreen() {
 
   const onSaveStepper = async () => {
     setBusy(true);
-    setLog('Saving Stepper GPIO pins on Raspberry Pi 4…');
-    const res = await configureRpiStepper(host, Number(stepPin), Number(dirPin), Number(jogSteps) || 20, true);
+    setLog('Saving Stepper GPIO pins & speed on Raspberry Pi 4…');
+    const res = await configureRpiStepper(host, Number(stepPin), Number(dirPin), Number(jogSteps) || 40, true, stepDelayUs);
     if (res.ok) {
       const h = await checkRpiHealth(host, 2500);
       if (h.ok && h.data) setHealth(h.data, null);
-      setLog(`Stepper configured (STEP=${stepPin}, DIR=${dirPin}, steps=${jogSteps}).`);
+      setLog(`Stepper saved (STEP=${stepPin}, DIR=${dirPin}, steps=${jogSteps}, delay=${stepDelayUs}µs).`);
     } else {
       setLog(`Stepper config error: ${res.error}`);
     }
@@ -155,7 +156,34 @@ export default function DiagnosticsScreen() {
               : stepper.detail}
           </Text>
           {cfg.mode !== 'simulation' && cfg.rpiConnected && (
-            <View style={{ flexDirection: 'row', gap: 8, marginBottom: 10 }}>
+            <>
+              <View style={{ flexDirection: 'row', gap: 8, marginBottom: 10 }}>
+                {[
+                  { label: 'Slow (Torque)', us: 1500 },
+                  { label: 'Medium', us: 900 },
+                  { label: 'Fast', us: 500 },
+                ].map((preset) => {
+                  const active = stepDelayUs === preset.us;
+                  return (
+                    <Pressable
+                      key={preset.us}
+                      onPress={() => setStepDelayUs(preset.us)}
+                      style={{
+                        flex: 1,
+                        paddingVertical: 8,
+                        borderRadius: 10,
+                        alignItems: 'center',
+                        backgroundColor: active ? C.primary : C.sf2,
+                      }}
+                    >
+                      <Text style={{ fontSize: 11, fontWeight: '700', color: active ? C.onPrimary : C.tx }}>
+                        {preset.label}
+                      </Text>
+                    </Pressable>
+                  );
+                })}
+              </View>
+              <View style={{ flexDirection: 'row', gap: 8, marginBottom: 10 }}>
               <View style={{ flex: 1 }}>
                 <Text style={{ fontSize: 11, fontWeight: '700', color: C.tx2 }}>STEP GPIO</Text>
                 <TextInput value={stepPin} onChangeText={setStepPin} keyboardType="numeric" style={[styles.input, { marginTop: 4, backgroundColor: C.sf, borderColor: C.bd, color: C.tx }]} />
@@ -170,6 +198,7 @@ export default function DiagnosticsScreen() {
               </View>
               <Btn label="Save" variant="secondary" onPress={onSaveStepper} disabled={busy || stopping} style={{ alignSelf: 'flex-end', minHeight: 46, paddingHorizontal: 14 }} />
             </View>
+            </>
           )}
           {confirmStepper && canJog ? (
             <>
