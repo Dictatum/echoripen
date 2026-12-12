@@ -125,29 +125,33 @@ def _stepper_blocker(cfg: dict) -> str | None:
     return None
 
 
-def _jog_stepper(cfg: dict) -> int:
+def _jog_stepper(cfg: dict, tap_count: int = 3, interval_ms: int = 450) -> int:
     import RPi.GPIO as gpio  # type: ignore[import-not-found]
 
     step, direction = cfg["step_pin"], cfg["direction_pin"]
-    steps = cfg.get("test_steps", 20)
+    steps = int(cfg.get("test_steps", 40))
+    delay_s = max(0.0004, min(0.01, float(cfg.get("step_delay_ms", 1.0)) / 1000.0))
     gpio.setmode(gpio.BCM)
     pins = []
     try:
         for pin in (step, direction):
             gpio.setup(pin, gpio.OUT, initial=gpio.LOW)
             pins.append(pin)
-        for level in (gpio.HIGH, gpio.LOW):
-            if _cancel_event.is_set():
-                raise RuntimeError("Stepper test stopped. Check the arm position before retrying.")
-            gpio.output(direction, level)
-            for _ in range(steps):
-                if _cancel_event.wait(0.005):
-                    raise RuntimeError("Stepper test stopped. Check the arm position before retrying.")
-                gpio.output(step, gpio.HIGH)
-                stopped = _cancel_event.wait(0.005)
-                gpio.output(step, gpio.LOW)
-                if stopped:
-                    raise RuntimeError("Stepper test stopped. Check the arm position before retrying.")
+        for rep in range(max(1, int(tap_count))):
+            for level in (gpio.HIGH, gpio.LOW):
+                if _cancel_event.is_set():
+                    raise RuntimeError("Stepper stopped. Check the arm position before retrying.")
+                gpio.output(direction, level)
+                for _ in range(steps):
+                    if _cancel_event.wait(delay_s):
+                        raise RuntimeError("Stepper stopped. Check the arm position before retrying.")
+                    gpio.output(step, gpio.HIGH)
+                    stopped = _cancel_event.wait(delay_s)
+                    gpio.output(step, gpio.LOW)
+                    if stopped:
+                        raise RuntimeError("Stepper stopped. Check the arm position before retrying.")
+            if rep < tap_count - 1 and _cancel_event.wait(max(0.05, interval_ms / 1000.0)):
+                raise RuntimeError("Stepper stopped. Check the arm position before retrying.")
     finally:
         if pins:
             gpio.cleanup(pins)
@@ -292,6 +296,9 @@ def run_simulation(durian_id: str = "DUR-SIM") -> dict:
     }
 
 
+_last_channel_peaks: list[float] = []
+
+
 def _capture_chamber_audio(secs: float, target_sr: int = 22050) -> np.ndarray:
     """Captures audio from INMP441 I2S (48kHz stereo S32_LE) or USB mic, removes DC offset, and resamples to target_sr."""
     import subprocess
@@ -372,16 +379,24 @@ def _capture_chamber_audio(secs: float, target_sr: int = 22050) -> np.ndarray:
     if raw is None or raw.size == 0:
         raise RuntimeError("No audio captured from chamber microphone")
 
+    global _last_channel_peaks
     arr = np.asarray(raw, dtype=np.float32)
     if arr.ndim == 1:
         arr = arr[:, None]
     arr = arr - np.mean(arr, axis=0, keepdims=True)
+    _last_channel_peaks = [round(float(np.max(np.abs(arr[:, i]))), 5) for i in range(arr.shape[1])]
     channel = mic_cfg.get("channel")
     if channel is None:
-        channel = int(np.argmax(np.mean(arr ** 2, axis=0)))
-    if type(channel) is not int or not 0 <= channel < arr.shape[1]:
-        raise RuntimeError("Configured microphone channel is unavailable.")
-    mono = arr[:, channel]
+        if arr.shape[1] >= 2:
+            rms_list = [float(np.sqrt(np.mean(arr[:, i] ** 2))) for i in range(arr.shape[1])]
+            active = [arr[:, i] for i, r in enumerate(rms_list) if r > 1e-5]
+            mono = (sum(active) / len(active)).astype(np.float32) if active else arr[:, int(np.argmax(rms_list))]
+        else:
+            mono = arr[:, 0]
+    else:
+        if type(channel) is not int or not 0 <= channel < arr.shape[1]:
+            raise RuntimeError("Configured microphone channel is unavailable.")
+        mono = arr[:, channel]
 
     if rec_sr != target_sr and librosa is not None:
         mono = librosa.resample(mono, orig_sr=rec_sr, target_sr=target_sr).astype(np.float32)
@@ -453,7 +468,8 @@ def test_component(name: str, allow_mechanical: bool = False, owner: str = "serv
             rec = _capture_chamber_audio(1.0, sr)
             peak, ratio = _tap_levels(rec, sr)
             passed = peak >= float(cfg.get("min_signal_peak", 0.0005))
-            return {"component": name, "passed": passed, "peak": round(peak, 5), "detail": f"Captured 1.0s @ {sr} Hz (peak={peak:.5f}, transient ratio={ratio:.1f}x)"}
+            ch_info = ", ".join(f"ch{i}={p:.5f}" for i, p in enumerate(_last_channel_peaks))
+            return {"component": name, "passed": passed, "peak": round(peak, 5), "channels": _last_channel_peaks, "detail": f"Captured 1.0s @ {sr} Hz ({ch_info or f'peak={peak:.5f}'}, ratio={ratio:.1f}x)"}
 
         if name == "model":
             if not comps["model"]["ready"]:
@@ -506,7 +522,26 @@ def run_automatic_assessment(durian_id: str, owner: str = "server") -> dict:
     with HardwareLock(owner):
         clear_cancel()
         t0 = time.time()
+        stepper_cfg = cfg.get("stepper", {})
+        tap_thread = None
+        if _stepper_blocker(stepper_cfg) is None:
+            tap_cfg = cfg.get("tapper", {})
+            t_count = int(tap_cfg.get("tap_count", 3))
+            t_interval = int(tap_cfg.get("tap_interval_ms", 600))
+
+            def _run_taps():
+                if not _cancel_event.wait(0.45):
+                    try:
+                        _jog_stepper(stepper_cfg, tap_count=t_count, interval_ms=t_interval)
+                    except Exception:
+                        pass
+
+            tap_thread = threading.Thread(target=_run_taps, daemon=True)
+            tap_thread.start()
+
         audio = _capture_chamber_audio(secs, sr)
+        if tap_thread is not None:
+            tap_thread.join(timeout=2.0)
         dur_ms = int((time.time() - t0) * 1000)
 
         peak, ratio = _tap_levels(audio, sr)
