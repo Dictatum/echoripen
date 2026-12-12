@@ -64,7 +64,7 @@ export default function AddDurianScreen() {
             <Text style={[styles.mut, { color: C.tx2 }]}>
               {cfg.mode === 'simulation'
                 ? 'Deterministic fixture mode (excluded from production stats).'
-                : 'Place durian in chamber. RPi 4 runs capture, tapping, MFCC, and TFLite automatically.'}
+                : 'Place the durian in the chamber. Start the assessment, then tap the durian while the Pi records.'}
             </Text>
           </View>
         </Card>

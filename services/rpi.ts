@@ -26,7 +26,7 @@ export interface ApiReply<T> {
   error?: string;
 }
 
-function normalizeHost(host: string): string {
+export function normalizeHost(host: string): string {
   const cleaned = host.trim().replace(/^https?:\/\//, '').replace(/\/+$/, '');
   if (!cleaned) return '';
   return cleaned.includes(':') ? cleaned : `${cleaned}:8000`;
@@ -150,4 +150,27 @@ export async function runRpiSelfTest(host: string): Promise<ApiReply<any>> {
 
 export async function stopAllRpiHardware(host: string): Promise<ApiReply<any>> {
   return fetchJson(`http://${normalizeHost(host)}/hardware/stop-all`, { method: 'POST' }, 3000);
+}
+
+export async function configureRpiStepper(
+  host: string,
+  stepPin: number,
+  directionPin: number,
+  testSteps = 20,
+  mountedAndSafe = true
+): Promise<ApiReply<any>> {
+  return fetchJson(
+    `http://${normalizeHost(host)}/hardware/stepper/config`,
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        step_pin: stepPin,
+        direction_pin: directionPin,
+        test_steps: testSteps,
+        mounted_and_safe: mountedAndSafe,
+      }),
+    },
+    3000
+  );
 }

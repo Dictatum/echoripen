@@ -3,9 +3,9 @@ import { View, Text, ScrollView, Pressable, TextInput, ActivityIndicator, StyleS
 import { useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ChevronLeft, RefreshCw, ShieldAlert, OctagonX, Play } from 'lucide-react-native';
-import { COLORS, useTheme } from '@/constants/theme';
+import { useTheme } from '@/constants/theme';
 import { useEchoStore } from '@/stores/useEchoStore';
-import { checkRpiHealth, discoverRpi, runRpiSelfTest, stopAllRpiHardware, testRpiComponent } from '@/services/rpi';
+import { checkRpiHealth, configureRpiStepper, discoverRpi, normalizeHost, runRpiSelfTest, stopAllRpiHardware, testRpiComponent } from '@/services/rpi';
 import { Card, Btn } from '@/components/UI';
 
 export default function DiagnosticsScreen() {
@@ -14,14 +14,20 @@ export default function DiagnosticsScreen() {
   const { C } = useTheme();
   const [host, setHost] = useState(cfg.rpiHost);
   const [busy, setBusy] = useState(false);
+  const [stopping, setStopping] = useState(false);
+  const [confirmStepper, setConfirmStepper] = useState(false);
+  const [stepPin, setStepPin] = useState('17');
+  const [dirPin, setDirPin] = useState('27');
+  const [jogSteps, setJogSteps] = useState('20');
   const [log, setLog] = useState<string>('');
 
   const retry = async () => {
+    setConfirmStepper(false);
     setBusy(true);
     setLog('Checking Raspberry Pi 4 connection…');
-    rememberHost(host);
     const res = await checkRpiHealth(host, 2500);
     if (res.ok && res.data) {
+      rememberHost(normalizeHost(host));
       setHealth(res.data, null);
       setLog(`Connected to ${host} (hardware_ready=${res.data.hardware_ready})`);
     } else {
@@ -39,10 +45,11 @@ export default function DiagnosticsScreen() {
     setBusy(false);
   };
 
-  const onTest = async (comp: string) => {
+  const onTest = async (comp: string, allowMechanical = false) => {
+    setConfirmStepper(false);
     setBusy(true);
     setLog(`Testing ${comp}…`);
-    const res = await testRpiComponent(host, comp, false);
+    const res = await testRpiComponent(host, comp, allowMechanical);
     setLog(res.ok ? `${comp}: ${res.data?.passed ? 'PASS' : 'FAIL'} — ${res.data?.detail}` : `${comp} error: ${res.error}`);
     setBusy(false);
   };
@@ -55,14 +62,32 @@ export default function DiagnosticsScreen() {
     setBusy(false);
   };
 
-  const onStopAll = async () => {
+  const onSaveStepper = async () => {
     setBusy(true);
-    const res = await stopAllRpiHardware(host);
-    setLog(res.ok ? 'All hardware stopped & locks cleared.' : `Stop error: ${res.error}`);
+    setLog('Saving Stepper GPIO pins on Raspberry Pi 4…');
+    const res = await configureRpiStepper(host, Number(stepPin), Number(dirPin), Number(jogSteps) || 20, true);
+    if (res.ok) {
+      const h = await checkRpiHealth(host, 2500);
+      if (h.ok && h.data) setHealth(h.data, null);
+      setLog(`Stepper configured (STEP=${stepPin}, DIR=${dirPin}, steps=${jogSteps}).`);
+    } else {
+      setLog(`Stepper config error: ${res.error}`);
+    }
     setBusy(false);
   };
 
-  const comps = health?.components ? Object.entries(health.components) : [];
+  const onStopAll = async () => {
+    setConfirmStepper(false);
+    setStopping(true);
+    const res = await stopAllRpiHardware(host);
+    setLog(res.ok ? 'Stop requested on Raspberry Pi.' : `Stop error: ${res.error}`);
+    setStopping(false);
+  };
+
+  const comps = health?.components ? Object.entries(health.components).filter(([key]) => key !== 'stepper') : [];
+  const stepper = health?.components?.stepper;
+  const canJog = cfg.mode !== 'simulation' && cfg.rpiConnected
+    && normalizeHost(host) === normalizeHost(cfg.rpiHost) && stepper?.ready;
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: C.bg }}>
@@ -86,21 +111,22 @@ export default function DiagnosticsScreen() {
           </Text>
           <TextInput
             value={host}
-            onChangeText={setHost}
+            onChangeText={(value) => { setConfirmStepper(false); setHost(value); }}
+            editable={!busy && !stopping}
             placeholder="192.168.4.1:8000"
             placeholderTextColor={C.tx2}
             style={[styles.input, { backgroundColor: C.sf, borderColor: C.bd, color: C.tx }]}
           />
           <View style={{ flexDirection: 'row', gap: 8, marginTop: 10 }}>
-            <Btn label="Retry Connection" icon={<RefreshCw size={16} color={C.onPrimary} />} onPress={retry} disabled={busy} style={{ flex: 1 }} />
-            <Btn label="Stop All" variant="red" icon={<OctagonX size={16} color="#fff" />} onPress={onStopAll} disabled={busy} style={{ flex: 0.8 }} />
+            <Btn label="Retry Connection" icon={<RefreshCw size={16} color={C.onPrimary} />} onPress={retry} disabled={busy || stopping} style={{ flex: 1 }} />
+            <Btn label="Stop All" variant="red" icon={<OctagonX size={16} color="#fff" />} onPress={onStopAll} disabled={stopping || !host.trim()} style={{ flex: 0.8 }} />
           </View>
         </Card>
 
         <Card>
           <View style={styles.sp}>
             <Text style={[styles.h3, { color: C.tx }]}>Hardware Components</Text>
-            <Btn label="Safe Self-Test" variant="secondary" icon={<ShieldAlert size={15} color={C.tx} />} onPress={onSelfTest} disabled={busy || !cfg.rpiConnected} style={{ minHeight: 36, paddingHorizontal: 12 }} />
+            <Btn label="Safe Self-Test" variant="secondary" icon={<ShieldAlert size={15} color={C.tx} />} onPress={onSelfTest} disabled={busy || stopping || !cfg.rpiConnected} style={{ minHeight: 36, paddingHorizontal: 12 }} />
           </View>
           {comps.length === 0 ? (
             <Text style={[styles.mut, { color: C.tx2, marginTop: 10 }]}>Connect to Raspberry Pi 4 to inspect individual components.</Text>
@@ -111,7 +137,7 @@ export default function DiagnosticsScreen() {
                   <Text style={{ fontWeight: '700', color: C.tx }}>{comp.name}</Text>
                   <Text style={{ fontSize: 12, color: C.tx2 }}>{comp.detail}</Text>
                 </View>
-                <Pressable onPress={() => onTest(key)} disabled={busy} style={[styles.testBtn, { backgroundColor: comp.ready ? C.signal : C.sf2 }]}>
+                <Pressable onPress={() => onTest(key)} disabled={busy || stopping} style={[styles.testBtn, { backgroundColor: comp.ready ? C.signal : C.sf2 }]}>
                   <Play size={12} color={comp.ready ? '#fff' : C.tx} />
                   <Text style={{ fontSize: 12, fontWeight: '700', color: comp.ready ? '#fff' : C.tx }}>Test</Text>
                 </Pressable>
@@ -120,9 +146,49 @@ export default function DiagnosticsScreen() {
           )}
         </Card>
 
-        {(busy || !!log) && (
+        <Card>
+          <Text style={[styles.h3, { color: C.tx }]}>Stepper Motor</Text>
+          <Text style={[styles.mut, { color: C.tx2, marginVertical: 8 }]}>
+            {cfg.mode === 'simulation' ? 'Switch to Hardware Test or Production for live movement.'
+              : !cfg.rpiConnected ? 'Connect to the Raspberry Pi to check the motor.'
+              : !stepper ? 'Update the Raspberry Pi bridge to enable the stepper test.'
+              : stepper.detail}
+          </Text>
+          {cfg.mode !== 'simulation' && cfg.rpiConnected && (
+            <View style={{ flexDirection: 'row', gap: 8, marginBottom: 10 }}>
+              <View style={{ flex: 1 }}>
+                <Text style={{ fontSize: 11, fontWeight: '700', color: C.tx2 }}>STEP GPIO</Text>
+                <TextInput value={stepPin} onChangeText={setStepPin} keyboardType="numeric" style={[styles.input, { marginTop: 4, backgroundColor: C.sf, borderColor: C.bd, color: C.tx }]} />
+              </View>
+              <View style={{ flex: 1 }}>
+                <Text style={{ fontSize: 11, fontWeight: '700', color: C.tx2 }}>DIR GPIO</Text>
+                <TextInput value={dirPin} onChangeText={setDirPin} keyboardType="numeric" style={[styles.input, { marginTop: 4, backgroundColor: C.sf, borderColor: C.bd, color: C.tx }]} />
+              </View>
+              <View style={{ flex: 1 }}>
+                <Text style={{ fontSize: 11, fontWeight: '700', color: C.tx2 }}>STEPS</Text>
+                <TextInput value={jogSteps} onChangeText={setJogSteps} keyboardType="numeric" style={[styles.input, { marginTop: 4, backgroundColor: C.sf, borderColor: C.bd, color: C.tx }]} />
+              </View>
+              <Btn label="Save" variant="secondary" onPress={onSaveStepper} disabled={busy || stopping} style={{ alignSelf: 'flex-end', minHeight: 46, paddingHorizontal: 14 }} />
+            </View>
+          )}
+          {confirmStepper && canJog ? (
+            <>
+              <Text style={[styles.mut, { color: C.tx, marginBottom: 8 }]}>
+                Clear the arm’s travel path and keep hands away before jogging.
+              </Text>
+              <View style={{ flexDirection: 'row', gap: 8 }}>
+                <Btn label="Cancel" variant="outline" onPress={() => setConfirmStepper(false)} style={{ flex: 1 }} />
+                <Btn label="Jog Motor" variant="red" onPress={() => onTest('stepper', true)} disabled={busy || stopping} style={{ flex: 1 }} />
+              </View>
+            </>
+          ) : (
+            <Btn label="Test Stepper Motor" onPress={() => setConfirmStepper(true)} disabled={!canJog || busy || stopping} />
+          )}
+        </Card>
+
+        {(busy || stopping || !!log) && (
           <Card style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-            {busy && <ActivityIndicator size="small" color={C.signal} />}
+            {(busy || stopping) && <ActivityIndicator size="small" color={C.signal} />}
             <Text style={{ flex: 1, fontSize: 13, color: C.tx }}>{log}</Text>
           </Card>
         )}

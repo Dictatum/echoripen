@@ -72,7 +72,9 @@ export default function ProcessingScreen() {
         {STAGES.map((s, i) => (
           <View key={s} style={styles.row}>
             <View style={[styles.dot, { backgroundColor: i <= stage ? C.signal : C.bd }]} />
-            <Text style={[styles.txt, { color: i <= stage ? C.tx : C.tx2 }, i <= stage && { fontWeight: '700' }]}>{s}</Text>
+            <Text style={[styles.txt, { color: i <= stage ? C.tx : C.tx2 }, i <= stage && { fontWeight: '700' }]}>
+              {i === 1 && cfg.mode !== 'simulation' ? 'Tap the durian during capture' : s}
+            </Text>
           </View>
         ))}
       </View>
