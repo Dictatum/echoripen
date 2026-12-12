@@ -1,0 +1,59 @@
+1
+00:00:00,160 --> 00:00:05,660
+Determining durian ripeness is not always easy. But sound offers another way to assess it.
+
+2
+00:00:07,160 --> 00:00:13,243
+ECHORIPEN combines acoustic technology, connected hardware, and a simple mobile experience for durian ripeness assessment.
+
+3
+00:00:15,160 --> 00:00:20,354
+Identify three ripeness stages: unripe, ripe, and overripe.
+
+4
+00:00:23,160 --> 00:00:30,200
+Access assessments, ripeness statistics, batch progress, and recent activity from one organized dashboard.
+
+5
+00:00:33,160 --> 00:00:39,199
+The Raspberry Pi connects the acoustic assessment hardware to the mobile application through a local wireless network.
+
+6
+00:00:44,160 --> 00:00:48,597
+Add a durian, assign it to a batch if needed, and begin an automatic assessment.
+
+7
+00:00:54,160 --> 00:01:05,505
+The system is designed to capture acoustic signals from controlled tapping. These signals are transformed into acoustic features and analyzed by a TensorFlow Lite neural network to estimate ripeness.
+
+8
+00:01:10,160 --> 00:01:16,946
+ECHORIPEN guides the assessment through audio capture, signal validation, feature extraction, and classification.
+
+9
+00:01:20,160 --> 00:01:26,705
+View the predicted ripeness stage, classification confidence, score breakdown, and suggested handling action.
+
+10
+00:01:32,160 --> 00:01:38,238
+Save assessment results locally, search previous records, and review individual assessment details.
+
+11
+00:01:42,160 --> 00:01:49,052
+Organize individual assessments into batches and monitor progress and ripeness distribution across each collection.
+
+12
+00:01:53,160 --> 00:01:58,473
+Use date filters to compare assessment counts and see the ripeness breakdown for each period.
+
+13
+00:02:04,160 --> 00:02:12,412
+Built-in diagnostics, operating modes, and system settings provide access to connectivity checks, hardware status, and model information.
+
+14
+00:02:15,160 --> 00:02:21,900
+Keep records locally, manage stored data, and personalize the application without relying on public internet access.
+
+15
+00:02:24,160 --> 00:02:27,229
+ECHORIPEN. Hear the difference. Know the ripeness.

@@ -1,0 +1,92 @@
+[
+  {
+    "id": "01_intro",
+    "start": 0.16,
+    "end": 5.66,
+    "text": "Determining durian ripeness is not always easy. But sound offers another way to assess it."
+  },
+  {
+    "id": "02_reveal",
+    "start": 7.16,
+    "end": 13.243,
+    "text": "ECHORIPEN combines acoustic technology, connected hardware, and a simple mobile experience for durian ripeness assessment."
+  },
+  {
+    "id": "03_classes",
+    "start": 15.16,
+    "end": 20.354,
+    "text": "Identify three ripeness stages: unripe, ripe, and overripe."
+  },
+  {
+    "id": "04_dashboard",
+    "start": 23.16,
+    "end": 30.2,
+    "text": "Access assessments, ripeness statistics, batch progress, and recent activity from one organized dashboard."
+  },
+  {
+    "id": "05_hardware",
+    "start": 33.16,
+    "end": 39.199,
+    "text": "The Raspberry Pi connects the acoustic assessment hardware to the mobile application through a local wireless network."
+  },
+  {
+    "id": "06_add",
+    "start": 44.16,
+    "end": 48.597,
+    "text": "Add a durian, assign it to a batch if needed, and begin an automatic assessment."
+  },
+  {
+    "id": "07_intelligence",
+    "start": 54.16,
+    "end": 65.505,
+    "text": "The system is designed to capture acoustic signals from controlled tapping. These signals are transformed into acoustic features and analyzed by a TensorFlow Lite neural network to estimate ripeness."
+  },
+  {
+    "id": "08_processing",
+    "start": 70.16,
+    "end": 76.946,
+    "text": "ECHORIPEN guides the assessment through audio capture, signal validation, feature extraction, and classification."
+  },
+  {
+    "id": "09_result",
+    "start": 80.16,
+    "end": 86.705,
+    "text": "View the predicted ripeness stage, classification confidence, score breakdown, and suggested handling action."
+  },
+  {
+    "id": "10_history",
+    "start": 92.16,
+    "end": 98.238,
+    "text": "Save assessment results locally, search previous records, and review individual assessment details."
+  },
+  {
+    "id": "11_batches",
+    "start": 102.16,
+    "end": 109.052,
+    "text": "Organize individual assessments into batches and monitor progress and ripeness distribution across each collection."
+  },
+  {
+    "id": "12_reports",
+    "start": 113.16,
+    "end": 118.473,
+    "text": "Use date filters to compare assessment counts and see the ripeness breakdown for each period."
+  },
+  {
+    "id": "13_diagnostics",
+    "start": 124.16,
+    "end": 132.412,
+    "text": "Built-in diagnostics, operating modes, and system settings provide access to connectivity checks, hardware status, and model information."
+  },
+  {
+    "id": "14_offline",
+    "start": 135.16,
+    "end": 141.9,
+    "text": "Keep records locally, manage stored data, and personalize the application without relying on public internet access."
+  },
+  {
+    "id": "15_finale",
+    "start": 144.16,
+    "end": 147.229,
+    "text": "ECHORIPEN. Hear the difference. Know the ripeness."
+  }
+]

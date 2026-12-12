@@ -1,0 +1,29 @@
+{
+  "name": "echoripen-product-demo",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "studio": "remotion studio src/index.ts",
+    "typecheck": "tsc --noEmit",
+    "capture:app": "node scripts/capture-app.mjs",
+    "audio:voice": "python scripts/voice.py",
+    "audio:mix": "python scripts/audio-mix.py",
+    "bundle": "remotion bundle src/index.ts --out-dir=build",
+    "render:draft": "remotion render build EchoripenDemoDraft out/ECHORIPEN-Product-Demo-Draft.mp4 --codec=h264 --crf=22 --pixel-format=yuv420p --audio-codec=aac --audio-bitrate=128k --concurrency=2",
+    "render:1080p": "remotion render build EchoripenDemo1080p out/ECHORIPEN-Product-Demo-1080p.mp4 --codec=h264 --crf=18 --pixel-format=yuv420p --audio-codec=aac --audio-bitrate=192k --concurrency=2",
+    "render:4k": "remotion render build EchoripenDemo4K out/ECHORIPEN-Product-Demo-4K.mp4 --codec=h264 --crf=18 --pixel-format=yuv420p --audio-codec=aac --audio-bitrate=192k --concurrency=1",
+    "render:captioned": "remotion render build EchoripenDemo1080pCaptioned out/ECHORIPEN-Captioned-1080p.mp4 --codec=h264 --crf=18 --pixel-format=yuv420p --audio-codec=aac --audio-bitrate=192k --concurrency=2"
+  },
+  "dependencies": {
+    "lucide-react": "^0.460.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "remotion": "^4.0.280",
+    "@remotion/cli": "^4.0.280"
+  },
+  "devDependencies": {
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "typescript": "^5.7.2"
+  }
+}

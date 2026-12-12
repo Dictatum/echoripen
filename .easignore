@@ -1,0 +1,14 @@
+node_modules/
+.expo/
+dist/
+web-build/
+pi-lcd/
+product-demo/
+*.log
+.DS_Store
+apk/
+.venv-tf/
+augmented_overripe/
+*.zip
+__pycache__/
+rpi-bridge/deployment/

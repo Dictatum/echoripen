@@ -1,0 +1,55 @@
+{
+  "expo": {
+    "name": "ECHORIPEN",
+    "slug": "echoripen",
+    "version": "1.0.0",
+    "scheme": "echoripen",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.echoripen.app",
+      "infoPlist": {
+        "NSLocalNetworkUsageDescription": "ECHORIPEN connects to the Raspberry Pi 4 over local Wi-Fi for acoustic durian ripeness assessment.",
+        "NSAppTransportSecurity": {
+          "NSAllowsLocalNetworking": true
+        }
+      }
+    },
+    "android": {
+      "package": "com.echoripen.app",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/icon.png",
+        "backgroundColor": "#090A09"
+      },
+      "usesCleartextTraffic": true,
+      "permissions": [
+        "INTERNET",
+        "ACCESS_WIFI_STATE",
+        "ACCESS_NETWORK_STATE"
+      ]
+    },
+    "web": {
+      "bundler": "metro"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-sqlite",
+      "expo-font",
+      "expo-asset",
+      "./plugins/withCleartextTraffic"
+    ],
+    "extra": {
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      },
+      "eas": {
+        "projectId": "8963ebe4-414d-4618-987e-6db5918b8dc3"
+      }
+    },
+    "owner": "katto"
+  }
+}

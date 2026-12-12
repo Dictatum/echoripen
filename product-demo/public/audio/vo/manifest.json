@@ -1,0 +1,122 @@
+[
+  {
+    "id": "01_intro",
+    "start": 0.0,
+    "end": 7.0,
+    "text": "Determining durian ripeness is not always easy. But sound offers another way to assess it.",
+    "file": "C:\\Users\\g11ar\\Music\\ECHORIPEN\\product-demo\\public\\audio\\vo\\01_intro.mp3",
+    "cached": true
+  },
+  {
+    "id": "02_reveal",
+    "start": 7.0,
+    "end": 15.0,
+    "text": "ECHORIPEN combines acoustic technology, connected hardware, and a simple mobile experience for durian ripeness assessment.",
+    "file": "C:\\Users\\g11ar\\Music\\ECHORIPEN\\product-demo\\public\\audio\\vo\\02_reveal.mp3",
+    "cached": true
+  },
+  {
+    "id": "03_classes",
+    "start": 15.0,
+    "end": 23.0,
+    "text": "Identify three ripeness stages: unripe, ripe, and overripe.",
+    "file": "C:\\Users\\g11ar\\Music\\ECHORIPEN\\product-demo\\public\\audio\\vo\\03_classes.mp3",
+    "cached": true
+  },
+  {
+    "id": "04_dashboard",
+    "start": 23.0,
+    "end": 33.0,
+    "text": "Access assessments, ripeness statistics, batch progress, and recent activity from one organized dashboard.",
+    "file": "C:\\Users\\g11ar\\Music\\ECHORIPEN\\product-demo\\public\\audio\\vo\\04_dashboard.mp3",
+    "cached": true
+  },
+  {
+    "id": "05_hardware",
+    "start": 33.0,
+    "end": 44.0,
+    "text": "The Raspberry Pi connects the acoustic assessment hardware to the mobile application through a local wireless network.",
+    "file": "C:\\Users\\g11ar\\Music\\ECHORIPEN\\product-demo\\public\\audio\\vo\\05_hardware.mp3",
+    "cached": true
+  },
+  {
+    "id": "06_add",
+    "start": 44.0,
+    "end": 54.0,
+    "text": "Add a durian, assign it to a batch if needed, and begin an automatic assessment.",
+    "file": "C:\\Users\\g11ar\\Music\\ECHORIPEN\\product-demo\\public\\audio\\vo\\06_add.mp3",
+    "cached": true
+  },
+  {
+    "id": "07_intelligence",
+    "start": 54.0,
+    "end": 70.0,
+    "text": "The system is designed to capture acoustic signals from controlled tapping. These signals are transformed into acoustic features and analyzed by a TensorFlow Lite neural network to estimate ripeness.",
+    "file": "C:\\Users\\g11ar\\Music\\ECHORIPEN\\product-demo\\public\\audio\\vo\\07_intelligence.mp3",
+    "cached": true
+  },
+  {
+    "id": "08_processing",
+    "start": 70.0,
+    "end": 80.0,
+    "text": "ECHORIPEN guides the assessment through audio capture, signal validation, feature extraction, and classification.",
+    "file": "C:\\Users\\g11ar\\Music\\ECHORIPEN\\product-demo\\public\\audio\\vo\\08_processing.mp3",
+    "cached": true
+  },
+  {
+    "id": "09_result",
+    "start": 80.0,
+    "end": 92.0,
+    "text": "View the predicted ripeness stage, classification confidence, score breakdown, and suggested handling action.",
+    "file": "C:\\Users\\g11ar\\Music\\ECHORIPEN\\product-demo\\public\\audio\\vo\\09_result.mp3",
+    "cached": true
+  },
+  {
+    "id": "10_history",
+    "start": 92.0,
+    "end": 102.0,
+    "text": "Save assessment results locally, search previous records, and review individual assessment details.",
+    "file": "C:\\Users\\g11ar\\Music\\ECHORIPEN\\product-demo\\public\\audio\\vo\\10_history.mp3",
+    "cached": true
+  },
+  {
+    "id": "11_batches",
+    "start": 102.0,
+    "end": 113.0,
+    "text": "Organize individual assessments into batches and monitor progress and ripeness distribution across each collection.",
+    "file": "C:\\Users\\g11ar\\Music\\ECHORIPEN\\product-demo\\public\\audio\\vo\\11_batches.mp3",
+    "cached": true
+  },
+  {
+    "id": "12_reports",
+    "start": 113.0,
+    "end": 124.0,
+    "text": "Use date filters to compare assessment counts and see the ripeness breakdown for each period.",
+    "file": "C:\\Users\\g11ar\\Music\\ECHORIPEN\\product-demo\\public\\audio\\vo\\12_reports.mp3",
+    "cached": true
+  },
+  {
+    "id": "13_diagnostics",
+    "start": 124.0,
+    "end": 135.0,
+    "text": "Built-in diagnostics, operating modes, and system settings provide access to connectivity checks, hardware status, and model information.",
+    "file": "C:\\Users\\g11ar\\Music\\ECHORIPEN\\product-demo\\public\\audio\\vo\\13_diagnostics.mp3",
+    "cached": true
+  },
+  {
+    "id": "14_offline",
+    "start": 135.0,
+    "end": 144.0,
+    "text": "Keep records locally, manage stored data, and personalize the application without relying on public internet access.",
+    "file": "C:\\Users\\g11ar\\Music\\ECHORIPEN\\product-demo\\public\\audio\\vo\\14_offline.mp3",
+    "cached": true
+  },
+  {
+    "id": "15_finale",
+    "start": 144.0,
+    "end": 150.0,
+    "text": "ECHORIPEN. Hear the difference. Know the ripeness.",
+    "file": "C:\\Users\\g11ar\\Music\\ECHORIPEN\\product-demo\\public\\audio\\vo\\15_finale.mp3",
+    "cached": true
+  }
+]
